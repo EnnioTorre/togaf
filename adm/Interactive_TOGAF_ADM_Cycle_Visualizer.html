@@ -1,0 +1,3071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <title>TOGAF Architecture Development Method (ADM) Interactive Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon light) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series, in order of use */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-2-container: #e8daff;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --indicator-tertiary: 2px solid var(--tertiary);
+      --indicator-in: 2px solid var(--data-2);
+
+      /* Semantic */
+      --positive: #198038;
+      --warning: #b28600;
+      --focus: #0f62fe;
+
+      /* Type scale (Dashboard / Data Explorer) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1320px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    .helper-text {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Header / Title Block */
+    .dashboard-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .title-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .page-title {
+      font-size: var(--display-size);
+    }
+
+    .page-lede {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag--neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag--in {
+      background-color: var(--data-2-container);
+      color: var(--on-surface);
+    }
+    .tag--out {
+      background-color: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Workspace Grid (Asymmetric 5 + 7) */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Carbon Flat Layers */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+
+    .layer .layer-nested {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Controls & Buttons (Carbon style, >=44px touch targets) */
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: color-mix(in srgb, var(--primary), var(--on-surface) 25%);
+    }
+
+    .btn-secondary {
+      background-color: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .btn[aria-pressed="true"] {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Phase Selector Strip */
+    .phase-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+
+    .phase-chip {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .phase-chip:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    .phase-chip.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* SVG ADM Cycle Diagram */
+    .diagram-stage {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm);
+      position: relative;
+    }
+
+    .adm-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .adm-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-xs) 0;
+      border-top: var(--rule);
+      margin-top: var(--space-sm);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .swatch-active { background-color: var(--primary); }
+    .swatch-in { background-color: var(--data-2); }
+    .swatch-out { background-color: var(--tertiary); }
+    .swatch-idle { background-color: var(--surface-container-high); border: 1px solid var(--outline); }
+
+    /* SVG interactive node styling */
+    .adm-node {
+      cursor: pointer;
+    }
+
+    .adm-node-shape {
+      fill: var(--background);
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      transition: fill var(--dur-short) var(--ease-out),
+                  stroke var(--dur-short) var(--ease-out),
+                  stroke-width var(--dur-micro) var(--ease-out);
+    }
+
+    .adm-node:hover .adm-node-shape {
+      fill: var(--surface-container);
+      stroke: var(--primary);
+      stroke-width: 2;
+    }
+
+    .adm-node:focus-visible {
+      outline: none;
+    }
+    .adm-node:focus-visible .adm-node-focus {
+      opacity: 1;
+    }
+
+    .adm-node-focus {
+      fill: none;
+      stroke: var(--focus);
+      stroke-width: 2.5;
+      stroke-dasharray: 4 2;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .adm-node.is-selected .adm-node-shape {
+      fill: var(--primary);
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+
+    .adm-node.is-incoming .adm-node-shape {
+      fill: var(--data-2-container);
+      stroke: var(--data-2);
+      stroke-width: 2;
+    }
+
+    .adm-node.is-outgoing .adm-node-shape {
+      fill: var(--tertiary-container);
+      stroke: var(--tertiary);
+      stroke-width: 2;
+    }
+
+    .adm-node-code {
+      font-family: var(--font-label);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      fill: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .adm-node-title {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--on-surface);
+      pointer-events: none;
+    }
+
+    .adm-node-sub {
+      font-family: var(--font-label);
+      font-size: 9px;
+      fill: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    .adm-node.is-selected .adm-node-code,
+    .adm-node.is-selected .adm-node-title,
+    .adm-node.is-selected .adm-node-sub {
+      fill: var(--on-primary);
+    }
+
+    .adm-node.is-incoming .adm-node-code,
+    .adm-node.is-incoming .adm-node-title,
+    .adm-node.is-outgoing .adm-node-code,
+    .adm-node.is-outgoing .adm-node-title {
+      fill: var(--on-surface);
+    }
+
+    /* SVG edges */
+    .adm-edge {
+      fill: none;
+      stroke: var(--outline-variant);
+      stroke-width: 2;
+      transition: stroke var(--dur-short) var(--ease-out),
+                  stroke-width var(--dur-short) var(--ease-out),
+                  opacity var(--dur-short) var(--ease-out);
+    }
+
+    .adm-edge-spoke {
+      fill: none;
+      stroke: var(--outline-variant);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+      transition: stroke var(--dur-short) var(--ease-out),
+                  stroke-width var(--dur-short) var(--ease-out);
+    }
+
+    .adm-edge.is-in,
+    .adm-edge-spoke.is-in {
+      stroke: var(--data-2);
+      stroke-width: 2.75;
+      stroke-dasharray: none;
+    }
+
+    .adm-edge.is-out,
+    .adm-edge-spoke.is-out {
+      stroke: var(--tertiary);
+      stroke-width: 2.75;
+      stroke-dasharray: none;
+    }
+
+    .adm-edge.is-dimmed,
+    .adm-edge-spoke.is-dimmed {
+      opacity: 0.35;
+    }
+
+    /* Repository Activity Strip below SVG */
+    .repo-dock {
+      margin-top: var(--space-md);
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .repo-item {
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--outline-variant);
+      font-size: 0.8125rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .repo-item.is-read {
+      border-left-color: var(--data-2);
+      background-color: var(--data-2-container);
+    }
+    .repo-item.is-write {
+      border-left-color: var(--tertiary);
+      background-color: var(--tertiary-container);
+    }
+    .repo-item.is-both {
+      border-left-color: var(--primary);
+      background-color: var(--primary-container);
+    }
+
+    /* Right Panel: Phase Detail Explorer */
+    .phase-inspector {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .phase-banner {
+      background-color: var(--background);
+      border-left: 4px solid var(--primary);
+      padding: var(--space-md);
+      border-top: var(--rule);
+      border-right: var(--rule);
+      border-bottom: var(--rule);
+    }
+
+    .phase-banner-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-xs);
+    }
+
+    .phase-heading {
+      font-size: var(--headline-size);
+      margin-bottom: var(--space-xs);
+    }
+
+    .phase-purpose {
+      margin: 0;
+      color: var(--on-surface);
+      max-width: 65ch;
+    }
+
+    .scope-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .detail-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .detail-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .detail-list li {
+      padding-left: var(--space-sm);
+      border-left: 2px solid var(--outline-variant);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .meta-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    /* Flow Matrix: Inputs vs Outputs side-by-side */
+    .flow-container {
+      container-type: inline-size;
+    }
+
+    .flow-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 540px) {
+      .flow-split { grid-template-columns: 1fr; }
+    }
+
+    .flow-card {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .flow-card--in {
+      border-top: var(--indicator-in);
+    }
+
+    .flow-card--out {
+      border-top: var(--indicator-tertiary);
+    }
+
+    .io-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .io-item {
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .io-item:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .io-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .io-name {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    .io-link-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: none;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .io-link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .io-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Secondary Analytical Row (Asymmetric 7 + 5) */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Form Controls with Labels Above */
+    .filter-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .field-input,
+    .field-select {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      height: 44px;
+      padding: 0 var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      width: 100%;
+    }
+
+    .field-select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: -2px;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+      background-color: var(--background);
+      border: var(--rule);
+      max-height: 470px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-top: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: var(--surface-container-low);
+    }
+
+    tbody tr:hover {
+      background-color: var(--surface-container-high);
+    }
+
+    tbody tr.is-highlighted {
+      background-color: var(--primary-container);
+    }
+
+    tbody td {
+      padding: var(--space-sm) var(--space-md);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+
+    .mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      margin-bottom: -1px;
+    }
+
+    .tab-btn:hover {
+      color: var(--on-surface);
+    }
+
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Concurrency Gantt Timeline (Figure 8) */
+    .gantt-wrap {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .gantt-row {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-xs) 0;
+      border-top: var(--rule);
+      cursor: pointer;
+    }
+    .gantt-row:first-of-type {
+      border-top: none;
+    }
+    .gantt-row:hover .gantt-label {
+      color: var(--primary);
+    }
+
+    .gantt-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gantt-track {
+      position: relative;
+      height: 22px;
+      background-color: var(--surface-container-low);
+    }
+
+    .gantt-bar {
+      position: absolute;
+      top: 3px;
+      height: 16px;
+      background-color: var(--data-context);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .gantt-row.is-active .gantt-bar {
+      background-color: var(--primary);
+    }
+
+    .gantt-row.is-active .gantt-label {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .gantt-axis {
+      display: grid;
+      grid-template-columns: 112px minmax(0, 1fr);
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .gantt-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .chart-box {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 290px;
+      position: relative;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      min-height: 250px;
+      height: 250px;
+      width: 100%;
+    }
+
+    /* Footer */
+    .dashboard-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+      font-size: 0.8125rem;
+    }
+
+    /* Notification banner */
+    .status-strip {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1060px) {
+      .workspace-grid,
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .dashboard-header {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid,
+      .scope-grid,
+      .repo-grid,
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+      .gantt-row,
+      .gantt-axis {
+        grid-template-columns: 88px minmax(0, 1fr);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Top Header -->
+    <header class="dashboard-header">
+      <div class="title-stack">
+        <p class="label">TOGAF Standard, 10th Edition · Enterprise Architecture Cycle</p>
+        <h1 class="headline page-title">TOGAF <strong>Architecture Development Method (ADM)</strong> Explorer</h1>
+        <p class="page-lede">
+          Interactive schematic and phase-by-phase breakdown of the ADM cycle, tracing core scope, incoming inputs from prior stages and the Architecture Repository, and deliverables passed forward.
+        </p>
+      </div>
+      <div class="header-meta">
+        <span class="tag">Iterative Information Flow</span>
+        <span class="tag tag--neutral">10 ADM Phases</span>
+        <span class="tag tag--neutral">16 Key Deliverables</span>
+      </div>
+    </header>
+
+    <!-- KPI Summary Row -->
+    <section class="kpi-grid" aria-label="ADM Cycle Overview Metrics">
+      <article class="kpi-tile is-primary">
+        <p class="label">ADM Phases</p>
+        <div class="kpi-value">10</div>
+        <p class="helper-text">Preliminary, Phases A–H, Requirements Management</p>
+      </article>
+      <article class="kpi-tile">
+        <p class="label">Key Deliverables</p>
+        <div class="kpi-value" id="kpi-deliverables-count">16</div>
+        <p class="helper-text">Contractual work products across the cycle</p>
+      </article>
+      <article class="kpi-tile">
+        <p class="label">Architecture Domains</p>
+        <div class="kpi-value">4</div>
+        <p class="helper-text">Business, Data, Application, Technology</p>
+      </article>
+      <article class="kpi-tile">
+        <p class="label">Part 1 Exam Focus</p>
+        <div class="kpi-value">35%</div>
+        <p class="helper-text">14 of 40 Foundation questions cover the ADM</p>
+      </article>
+    </section>
+
+    <!-- Primary Interactive Workspace -->
+    <section class="workspace-grid" aria-label="Interactive ADM Cycle and Phase Inspector">
+      <!-- Left: Interactive ADM Circle Diagram -->
+      <div class="layer">
+        <div class="panel-head">
+          <div>
+            <p class="label">Interactive Cycle Map</p>
+            <h2 class="subhead">ADM Information Flow Schematic</h2>
+          </div>
+          <span class="tag tag--neutral" id="diagram-mode-badge">Flow Trace Active</span>
+        </div>
+
+        <!-- Stepper & Flow Controls -->
+        <div class="control-bar">
+          <button type="button" class="btn btn-secondary" id="btn-prev-phase" onclick="stepPhase(-1)">
+            <span aria-hidden="true">←</span>
+            <span>Previous</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btn-next-phase" onclick="stepPhase(1)">
+            <span>Next Phase</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-trace-toggle" aria-pressed="true" onclick="toggleTraceMode()">
+            <span>Highlight I/O Flow</span>
+          </button>
+        </div>
+
+        <!-- Quick-select Phase Strip -->
+        <div class="phase-strip" role="tablist" aria-label="Select ADM Phase">
+          <button type="button" class="phase-chip" data-phase="PRE" onclick="selectPhase('PRE')" role="tab" aria-selected="false">PRE</button>
+          <button type="button" class="phase-chip" data-phase="A" onclick="selectPhase('A')" role="tab" aria-selected="false">A</button>
+          <button type="button" class="phase-chip" data-phase="B" onclick="selectPhase('B')" role="tab" aria-selected="false">B</button>
+          <button type="button" class="phase-chip" data-phase="C" onclick="selectPhase('C')" role="tab" aria-selected="false">C</button>
+          <button type="button" class="phase-chip" data-phase="D" onclick="selectPhase('D')" role="tab" aria-selected="false">D</button>
+          <button type="button" class="phase-chip" data-phase="E" onclick="selectPhase('E')" role="tab" aria-selected="false">E</button>
+          <button type="button" class="phase-chip" data-phase="F" onclick="selectPhase('F')" role="tab" aria-selected="false">F</button>
+          <button type="button" class="phase-chip" data-phase="G" onclick="selectPhase('G')" role="tab" aria-selected="false">G</button>
+          <button type="button" class="phase-chip" data-phase="H" onclick="selectPhase('H')" role="tab" aria-selected="false">H</button>
+          <button type="button" class="phase-chip" data-phase="REQ" onclick="selectPhase('REQ')" role="tab" aria-selected="false">REQ</button>
+        </div>
+
+        <!-- Vector SVG Diagram of TOGAF ADM -->
+        <div class="diagram-stage">
+          <svg class="adm-svg" viewBox="0 0 640 650" role="img" aria-label="TOGAF Architecture Development Method cycle diagram showing Preliminary Phase, Phases A through H, and Requirements Management at the center">
+            <defs>
+              <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--outline)"></path>
+              </marker>
+              <marker id="arrow-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--data-2)"></path>
+              </marker>
+              <marker id="arrow-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--tertiary)"></path>
+              </marker>
+            </defs>
+
+            <!-- Subtle orbital guide ring -->
+            <circle cx="320" cy="370" r="205" fill="none" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4" aria-hidden="true"></circle>
+
+            <!-- Radial spokes from Requirements Management (320, 370) to Phases A-H -->
+            <g id="svg-spokes">
+              <line id="spoke-A" class="adm-edge-spoke" x1="320" y1="302" x2="320" y2="215" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)"></line>
+              <line id="spoke-B" class="adm-edge-spoke" x1="368" y1="322" x2="430" y2="260" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)"></line>
+              <line id="spoke-C" class="adm-edge-spoke" x1="388" y1="370" x2="475" y2="370" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)"></line>
+              <line id="spoke-D" class="adm-edge-spoke" x1="368" y1="418" x2="430" y2="480" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)"></line>
+              <line id="spoke-E" class="adm-edge-spoke" x1="320" y1="438" x2="320" y2="525" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)"></line>
+              <line id="spoke-F" class="adm-edge-spoke" x1="272" y1="418" x2="210" y2="480" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)"></line>
+              <line id="spoke-G" class="adm-edge-spoke" x1="252" y1="370" x2="165" y2="370" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)"></line>
+              <line id="spoke-H" class="adm-edge-spoke" x1="272" y1="322" x2="210" y2="260" marker-start="url(#arrow-muted)" marker-end="url(#arrow-muted)"></line>
+            </g>
+
+            <!-- Cycle Edges between Phases -->
+            <g id="svg-edges">
+              <!-- PRE -> A -->
+              <line id="edge-PRE-A" class="adm-edge" x1="320" y1="84" x2="320" y2="115" marker-end="url(#arrow-muted)"></line>
+              <!-- H -> PRE (Capability Evolution feedback) -->
+              <path id="edge-H-PRE" class="adm-edge" d="M 162 178 Q 162 66 212 58" marker-end="url(#arrow-muted)"></path>
+              <!-- Ring edges clockwise -->
+              <path id="edge-A-B" class="adm-edge" d="M 366 174 Q 408 184 432 200" marker-end="url(#arrow-muted)"></path>
+              <path id="edge-B-C" class="adm-edge" d="M 498 258 Q 518 292 522 320" marker-end="url(#arrow-muted)"></path>
+              <path id="edge-C-D" class="adm-edge" d="M 522 420 Q 518 448 498 482" marker-end="url(#arrow-muted)"></path>
+              <path id="edge-D-E" class="adm-edge" d="M 432 540 Q 408 556 366 566" marker-end="url(#arrow-muted)"></path>
+              <path id="edge-E-F" class="adm-edge" d="M 274 566 Q 232 556 208 540" marker-end="url(#arrow-muted)"></path>
+              <path id="edge-F-G" class="adm-edge" d="M 142 482 Q 122 448 118 420" marker-end="url(#arrow-muted)"></path>
+              <path id="edge-G-H" class="adm-edge" d="M 118 320 Q 122 292 142 258" marker-end="url(#arrow-muted)"></path>
+              <path id="edge-H-A" class="adm-edge" d="M 208 200 Q 232 184 274 174" marker-end="url(#arrow-muted)"></path>
+            </g>
+
+            <!-- Preliminary Phase (Top) -->
+            <g id="node-PRE" class="adm-node" tabindex="0" role="button" aria-label="Preliminary Phase" onclick="selectPhase('PRE')" onkeydown="handleNodeKey(event, 'PRE')">
+              <rect class="adm-node-focus" x="210" y="24" width="220" height="62" rx="2"></rect>
+              <rect class="adm-node-shape" x="215" y="28" width="210" height="54" rx="2"></rect>
+              <text class="adm-node-code" x="320" y="45" text-anchor="middle">PRELIMINARY PHASE</text>
+              <text class="adm-node-title" x="320" y="62" text-anchor="middle">Architecture Capability Setup</text>
+              <text class="adm-node-sub" x="320" y="75" text-anchor="middle">Framework &amp; Principles</text>
+            </g>
+
+            <!-- Phase A (12 o'clock: 320, 165) -->
+            <g id="node-A" class="adm-node" tabindex="0" role="button" aria-label="Phase A: Architecture Vision" onclick="selectPhase('A')" onkeydown="handleNodeKey(event, 'A')">
+              <circle class="adm-node-focus" cx="320" cy="165" r="50"></circle>
+              <circle class="adm-node-shape" cx="320" cy="165" r="46"></circle>
+              <text class="adm-node-code" x="320" y="146" text-anchor="middle">PHASE A</text>
+              <text class="adm-node-title" x="320" y="164" text-anchor="middle">Architecture</text>
+              <text class="adm-node-title" x="320" y="178" text-anchor="middle">Vision</text>
+            </g>
+
+            <!-- Phase B (1:30: 465, 225) -->
+            <g id="node-B" class="adm-node" tabindex="0" role="button" aria-label="Phase B: Business Architecture" onclick="selectPhase('B')" onkeydown="handleNodeKey(event, 'B')">
+              <circle class="adm-node-focus" cx="465" cy="225" r="50"></circle>
+              <circle class="adm-node-shape" cx="465" cy="225" r="46"></circle>
+              <text class="adm-node-code" x="465" y="206" text-anchor="middle">PHASE B</text>
+              <text class="adm-node-title" x="465" y="224" text-anchor="middle">Business</text>
+              <text class="adm-node-title" x="465" y="238" text-anchor="middle">Architecture</text>
+            </g>
+
+            <!-- Phase C (3:00: 525, 370) -->
+            <g id="node-C" class="adm-node" tabindex="0" role="button" aria-label="Phase C: Information Systems Architectures" onclick="selectPhase('C')" onkeydown="handleNodeKey(event, 'C')">
+              <circle class="adm-node-focus" cx="525" cy="370" r="50"></circle>
+              <circle class="adm-node-shape" cx="525" cy="370" r="46"></circle>
+              <text class="adm-node-code" x="525" y="348" text-anchor="middle">PHASE C</text>
+              <text class="adm-node-title" x="525" y="366" text-anchor="middle">Info Systems</text>
+              <text class="adm-node-title" x="525" y="380" text-anchor="middle">Architectures</text>
+              <text class="adm-node-sub" x="525" y="395" text-anchor="middle">Data &amp; App</text>
+            </g>
+
+            <!-- Phase D (4:30: 465, 515) -->
+            <g id="node-D" class="adm-node" tabindex="0" role="button" aria-label="Phase D: Technology Architecture" onclick="selectPhase('D')" onkeydown="handleNodeKey(event, 'D')">
+              <circle class="adm-node-focus" cx="465" cy="515" r="50"></circle>
+              <circle class="adm-node-shape" cx="465" cy="515" r="46"></circle>
+              <text class="adm-node-code" x="465" y="496" text-anchor="middle">PHASE D</text>
+              <text class="adm-node-title" x="465" y="514" text-anchor="middle">Technology</text>
+              <text class="adm-node-title" x="465" y="528" text-anchor="middle">Architecture</text>
+            </g>
+
+            <!-- Phase E (6:00: 320, 575) -->
+            <g id="node-E" class="adm-node" tabindex="0" role="button" aria-label="Phase E: Opportunities and Solutions" onclick="selectPhase('E')" onkeydown="handleNodeKey(event, 'E')">
+              <circle class="adm-node-focus" cx="320" cy="575" r="50"></circle>
+              <circle class="adm-node-shape" cx="320" cy="575" r="46"></circle>
+              <text class="adm-node-code" x="320" y="556" text-anchor="middle">PHASE E</text>
+              <text class="adm-node-title" x="320" y="574" text-anchor="middle">Opportunities</text>
+              <text class="adm-node-title" x="320" y="588" text-anchor="middle">&amp; Solutions</text>
+            </g>
+
+            <!-- Phase F (7:30: 175, 515) -->
+            <g id="node-F" class="adm-node" tabindex="0" role="button" aria-label="Phase F: Migration Planning" onclick="selectPhase('F')" onkeydown="handleNodeKey(event, 'F')">
+              <circle class="adm-node-focus" cx="175" cy="515" r="50"></circle>
+              <circle class="adm-node-shape" cx="175" cy="515" r="46"></circle>
+              <text class="adm-node-code" x="175" y="496" text-anchor="middle">PHASE F</text>
+              <text class="adm-node-title" x="175" y="514" text-anchor="middle">Migration</text>
+              <text class="adm-node-title" x="175" y="528" text-anchor="middle">Planning</text>
+            </g>
+
+            <!-- Phase G (9:00: 115, 370) -->
+            <g id="node-G" class="adm-node" tabindex="0" role="button" aria-label="Phase G: Implementation Governance" onclick="selectPhase('G')" onkeydown="handleNodeKey(event, 'G')">
+              <circle class="adm-node-focus" cx="115" cy="370" r="50"></circle>
+              <circle class="adm-node-shape" cx="115" cy="370" r="46"></circle>
+              <text class="adm-node-code" x="115" y="351" text-anchor="middle">PHASE G</text>
+              <text class="adm-node-title" x="115" y="369" text-anchor="middle">Implementation</text>
+              <text class="adm-node-title" x="115" y="383" text-anchor="middle">Governance</text>
+            </g>
+
+            <!-- Phase H (10:30: 175, 225) -->
+            <g id="node-H" class="adm-node" tabindex="0" role="button" aria-label="Phase H: Architecture Change Management" onclick="selectPhase('H')" onkeydown="handleNodeKey(event, 'H')">
+              <circle class="adm-node-focus" cx="175" cy="225" r="50"></circle>
+              <circle class="adm-node-shape" cx="175" cy="225" r="46"></circle>
+              <text class="adm-node-code" x="175" y="206" text-anchor="middle">PHASE H</text>
+              <text class="adm-node-title" x="175" y="224" text-anchor="middle">Arch. Change</text>
+              <text class="adm-node-title" x="175" y="238" text-anchor="middle">Management</text>
+            </g>
+
+            <!-- Center: Requirements Management (320, 370) -->
+            <g id="node-REQ" class="adm-node" tabindex="0" role="button" aria-label="Requirements Management Central Hub" onclick="selectPhase('REQ')" onkeydown="handleNodeKey(event, 'REQ')">
+              <circle class="adm-node-focus" cx="320" cy="370" r="70"></circle>
+              <circle class="adm-node-shape" cx="320" cy="370" r="65"></circle>
+              <text class="adm-node-code" x="320" y="346" text-anchor="middle">CENTRAL HUB</text>
+              <text class="adm-node-title" x="320" y="367" text-anchor="middle">Requirements</text>
+              <text class="adm-node-title" x="320" y="382" text-anchor="middle">Management</text>
+              <text class="adm-node-sub" x="320" y="400" text-anchor="middle">Continuous A–H</text>
+            </g>
+          </svg>
+
+          <!-- Diagram Legend -->
+          <div class="adm-legend" aria-label="Diagram Color Legend">
+            <span class="legend-item"><span class="legend-swatch swatch-active"></span>Selected Phase</span>
+            <span class="legend-item"><span class="legend-swatch swatch-in"></span>Incoming Source / Input Flow</span>
+            <span class="legend-item"><span class="legend-swatch swatch-out"></span>Target Stage / Output Flow</span>
+            <span class="legend-item"><span class="legend-swatch swatch-idle"></span>Other Cycle Phase</span>
+          </div>
+        </div>
+
+        <!-- Architecture Repository Interaction Strip -->
+        <div class="repo-dock" aria-label="Architecture Repository Interaction for Selected Phase">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-xs);">
+            <p class="label">Architecture Repository Exchange</p>
+            <span class="helper-text" id="repo-summary-label">Assets read &amp; written in this phase</span>
+          </div>
+          <div class="repo-grid" id="repo-grid"></div>
+        </div>
+      </div>
+
+      <!-- Right: Phase Detail Explorer -->
+      <div class="layer phase-inspector" id="phase-inspector">
+        <div class="phase-banner">
+          <div class="phase-banner-top">
+            <span class="label" id="inspector-code">PHASE A · CYCLE ENTRY</span>
+            <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap;" id="inspector-badges"></div>
+          </div>
+          <h2 class="headline phase-heading" id="inspector-title"><strong>Architecture Vision</strong></h2>
+          <p class="phase-purpose" id="inspector-purpose"></p>
+        </div>
+
+        <!-- Core Scope & Objectives -->
+        <div class="scope-grid">
+          <div class="detail-box">
+            <p class="label">Core Scope &amp; Activities</p>
+            <ul class="detail-list" id="inspector-scope"></ul>
+            <div style="margin-top: auto; padding-top: var(--space-sm); border-top: var(--rule);">
+              <p class="label">Supporting ADM Techniques</p>
+              <div class="meta-pill-row" id="inspector-techniques"></div>
+            </div>
+          </div>
+
+          <div class="detail-box">
+            <p class="label">Phase Objectives</p>
+            <ul class="detail-list" id="inspector-objectives"></ul>
+            <div style="margin-top: auto; padding-top: var(--space-sm); border-top: var(--rule);">
+              <p class="label">Abstraction &amp; Domains</p>
+              <div class="meta-pill-row" id="inspector-domains"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inputs & Outputs Side-by-Side -->
+        <div class="flow-container">
+          <div class="flow-split">
+            <div class="flow-card flow-card--in">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <p class="label">Inputs Consumed</p>
+                <span class="tag tag--in" id="inputs-count-tag">0 inputs</span>
+              </div>
+              <p class="helper-text">From previous phases, Requirements Management, and the Architecture Repository</p>
+              <ul class="io-list" id="inspector-inputs"></ul>
+            </div>
+
+            <div class="flow-card flow-card--out">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <p class="label">Deliverables &amp; Outputs</p>
+                <span class="tag tag--out" id="outputs-count-tag">0 outputs</span>
+              </div>
+              <p class="helper-text">Passed to subsequent ADM phases, Governance, and the Architecture Repository</p>
+              <ul class="io-list" id="inspector-outputs"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note on Draft vs Approved / Iteration -->
+        <div class="status-strip" id="inspector-note">
+          <span id="inspector-note-text"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Secondary Analytical Row -->
+    <section class="analytics-grid" aria-label="Deliverables Matrix and ADM Concurrency Analytics">
+      <!-- Left: Searchable Cross-Phase Deliverables Explorer -->
+      <div class="layer">
+        <div class="panel-head">
+          <div>
+            <p class="label">Section 8.4 · Architecture Content</p>
+            <h2 class="subhead">ADM Deliverables Lifecycle Matrix</h2>
+          </div>
+          <span class="helper-text" id="deliverables-match-count">Showing 16 deliverables</span>
+        </div>
+
+        <div class="filter-row">
+          <div class="field-group">
+            <label class="field-label" for="search-deliverable">Search Deliverable</label>
+            <input type="text" id="search-deliverable" class="field-input" placeholder="Filter by name or artifact role…" oninput="renderDeliverablesTable()">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="filter-phase">Filter by Phase</label>
+            <select id="filter-phase" class="field-select" onchange="renderDeliverablesTable()">
+              <option value="ALL">All Phases</option>
+              <option value="ACTIVE">Selected Phase Only</option>
+              <option value="PRE">Preliminary Phase</option>
+              <option value="A">Phase A: Vision</option>
+              <option value="B">Phase B: Business</option>
+              <option value="C">Phase C: Info Systems</option>
+              <option value="D">Phase D: Technology</option>
+              <option value="E">Phase E: Opportunities</option>
+              <option value="F">Phase F: Migration</option>
+              <option value="G">Phase G: Impl. Governance</option>
+              <option value="H">Phase H: Change Mgmt</option>
+              <option value="REQ">Requirements Mgmt</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="filter-nature">Deliverable Nature</label>
+            <select id="filter-nature" class="field-select" onchange="renderDeliverablesTable()">
+              <option value="ALL">All Categories</option>
+              <option value="Direction">Direction &amp; Scope</option>
+              <option value="Architecture">Architecture Spec</option>
+              <option value="Planning">Planning &amp; Roadmap</option>
+              <option value="Governance">Governance &amp; Change</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-ghost" onclick="resetDeliverableFilters()">Reset</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Deliverable</th>
+                <th scope="col">Primary Origin</th>
+                <th scope="col">Updated / Consumed</th>
+                <th scope="col">Category</th>
+              </tr>
+            </thead>
+            <tbody id="deliverables-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Right: Iteration Concurrency & Exam Analytics -->
+      <div class="layer">
+        <div class="panel-head">
+          <div>
+            <p class="label">Method Dynamics &amp; Coverage</p>
+            <h2 class="subhead">Iteration &amp; Deliverable Density</h2>
+          </div>
+        </div>
+
+        <div class="tab-bar" role="tablist" aria-label="Analytical View Switcher">
+          <button type="button" class="tab-btn is-active" id="tab-gantt" role="tab" aria-selected="true" onclick="switchAnalyticsTab('gantt')">Concurrent Iteration Flow</button>
+          <button type="button" class="tab-btn" id="tab-chart" role="tab" aria-selected="false" onclick="switchAnalyticsTab('chart')">Deliverables &amp; Exam Share</button>
+        </div>
+
+        <!-- Tab 1: Stylized Gantt of Iteration via Information Flow (Figure 8) -->
+        <div id="panel-gantt" role="tabpanel" aria-labelledby="tab-gantt">
+          <p class="helper-text" style="margin-bottom: var(--space-sm);">
+            The ADM graphic is a stylized representation of information flows, not a waterfall sequence. Candidate architecture phases (B, C, D) execute concurrently until validated against stakeholder requirements. Click any bar to inspect that phase.
+          </p>
+          <div class="gantt-wrap" id="gantt-container"></div>
+        </div>
+
+        <!-- Tab 2: Chart.js Quantitative Breakdown -->
+        <div id="panel-chart" role="tabpanel" aria-labelledby="tab-chart" hidden>
+          <p class="helper-text" style="margin-bottom: var(--space-sm);">
+            Number of key deliverables produced or enriched versus consumed per ADM phase, highlighting peak specification density in Phases A–G.
+          </p>
+          <div class="chart-box">
+            <div class="chart-canvas-wrap">
+              <canvas id="adm-metrics-chart" aria-label="Bar chart of inputs and deliverables per ADM phase"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+      <span>Source: The TOGAF Enterprise Architecture Foundation Study Guide (aligned with TOGAF Standard, 10th Edition).</span>
+      <span>Keyboard tip: Use Left / Right arrow keys or Tab + Enter on the ADM diagram to navigate phases.</span>
+    </footer>
+  </main>
+
+  <script>
+    const PHASE_ORDER = ['PRE', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'REQ'];
+
+    const PHASES = {
+      PRE: {
+        id: `PRE`,
+        code: `PRELIMINARY PHASE · CAPABILITY SETUP`,
+        shortLabel: `Preliminary`,
+        title: `Preliminary Phase`,
+        subtitle: `Establishing the Enterprise Architecture Capability`,
+        stageTag: `Initialization`,
+        abstraction: `Contextual`,
+        domains: [`All 4 Domains (Framework Tailoring)`, `EA Capability & Governance`],
+        purpose: `Prepares and initiates the Enterprise Architecture Capability desired by the organization, including customizing the TOGAF framework, tailoring the Enterprise Metamodel, and establishing Architecture Principles and Governance.`,
+        scope: [
+          `Review organizational context and identify enterprise units affected by the Architecture Capability`,
+          `Identify established frameworks, methods, and processes that intersect with Enterprise Architecture`,
+          `Establish the Capability Maturity target, organizational model, and process model for the EA team`,
+          `Define Architecture Principles, establish Architecture Governance, and select/implement supporting tools`
+        ],
+        objectives: [
+          `Determine the Architecture Capability desired by the organization`,
+          `Establish the Architecture Capability (governance, organization, tools, and principles)`
+        ],
+        techniques: [`Architecture Principles`, `Business Scenarios`, `Framework Tailoring`],
+        incomingPhases: [`H`],
+        outgoingPhases: [`A`],
+        repoAccess: {
+          metamodel: `write`,
+          capability: `write`,
+          landscape: `read`,
+          standards: `write`,
+          reference: `read`,
+          governance: `write`,
+          requirements: `none`,
+          solutions: `none`
+        },
+        inputs: [
+          {
+            name: `Business Principles, Goals & Drivers (Existing)`,
+            source: `Enterprise Strategy`,
+            targetPhase: ``,
+            desc: `Pre-existing organizational goals, strategic mandates, and business drivers guiding EA setup.`
+          },
+          {
+            name: `Intersecting Frameworks & Methods`,
+            source: `Organization / Standards`,
+            targetPhase: ``,
+            desc: `Existing portfolio, project management, IT service management, and agile delivery methods to align with.`
+          },
+          {
+            name: `TOGAF Reference & Standards Libraries`,
+            source: `Architecture Repository`,
+            targetPhase: ``,
+            desc: `Universal TOGAF Fundamental Content, Series Guides, and industry reference models used for tailoring.`
+          },
+          {
+            name: `Capability Change Triggers`,
+            source: `Phase H (Feedback Loop)`,
+            targetPhase: `H`,
+            desc: `Assessments from Phase H indicating the EA Capability needs adjustment to meet current requirements.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Architecture Principles`,
+            dest: `Phase A & All Phases`,
+            targetPhase: `A`,
+            status: `Approved`,
+            desc: `General rules and guidelines governing architecture work, decision precedence, and trade-offs.`
+          },
+          {
+            name: `Business Principles, Goals & Drivers`,
+            dest: `Phase A`,
+            targetPhase: `A`,
+            status: `Approved`,
+            desc: `Restated and validated strategic context for architecture development.`
+          },
+          {
+            name: `Request for Architecture Work`,
+            dest: `Phase A (Cycle Trigger)`,
+            targetPhase: `A`,
+            status: `Approved`,
+            desc: `High-level formal request sent by the sponsoring organization to initiate an ADM architecture cycle.`
+          },
+          {
+            name: `Tailored Architecture Framework & Metamodel`,
+            dest: `Architecture Repository`,
+            targetPhase: ``,
+            status: `Baseline`,
+            desc: `Organization-specific Content Metamodel, EA Organizational Model, and Governance Repository configuration.`
+          }
+        ],
+        note: `The ADM itself can be exercised in the Preliminary Phase to architect the Enterprise Architecture Capability just like any other business capability.`
+      },
+
+      A: {
+        id: `A`,
+        code: `PHASE A · CYCLE ENTRY`,
+        shortLabel: `Phase A`,
+        title: `Architecture Vision`,
+        subtitle: `Scoping, Stakeholders & Aspirational Target Summary`,
+        stageTag: `Mandatory Start`,
+        abstraction: `Contextual → Conceptual`,
+        domains: [`Business`, `Data`, `Application`, `Technology (Summary)`],
+        purpose: `Initiates an architecture development cycle by defining the scope of the Architecture Project, identifying key stakeholders and their concerns, building consensus on an aspirational Architecture Vision, and securing approval for the Statement of Architecture Work.`,
+        scope: [
+          `Constrain and define project scope across four dimensions: Breadth, Depth, Architecture Domains, and Time Period`,
+          `Identify stakeholders, concerns, and requirements; assess the capability of the Enterprise Architecture team`,
+          `Use Business Scenarios, Architecture Alternatives & Trade-Offs, and initial Business Transformation Readiness Assessment`,
+          `Initialize the Architecture Definition Document with summary views across all four domains`
+        ],
+        objectives: [
+          `Develop a high-level aspirational vision of the capabilities and business value to be delivered`,
+          `Obtain approval for a Statement of Architecture Work defining a program of works to develop and deploy the architecture`
+        ],
+        techniques: [`Business Scenarios`, `Architecture Alternatives & Trade-Off`, `Readiness Assessment`, `Initial Risk Identification`, `Interoperability`],
+        incomingPhases: [`PRE`, `H`, `REQ`],
+        outgoingPhases: [`B`, `REQ`],
+        repoAccess: {
+          metamodel: `read`,
+          capability: `read`,
+          landscape: `read`,
+          standards: `read`,
+          reference: `read`,
+          governance: `write`,
+          requirements: `both`,
+          solutions: `read`
+        },
+        inputs: [
+          {
+            name: `Request for Architecture Work`,
+            source: `Preliminary / Phase H / Phase F`,
+            targetPhase: `PRE`,
+            desc: `Sponsoring organization mandate containing sponsors, mission, business goals, budget, and constraints.`
+          },
+          {
+            name: `Architecture Principles & Business Drivers`,
+            source: `Preliminary Phase`,
+            targetPhase: `PRE`,
+            desc: `Governing principles and restated business drivers reviewed for accuracy and clarity.`
+          },
+          {
+            name: `Organizational Model & Tailored Framework`,
+            source: `Architecture Repository`,
+            targetPhase: `PRE`,
+            desc: `EA Capability parameters, governance structure, and baseline Architecture Landscape context.`
+          },
+          {
+            name: `Change Requests / Value Gaps`,
+            source: `Phase H & Req. Management`,
+            targetPhase: `H`,
+            desc: `Real or anticipated shortfalls relative to stakeholder preferences triggering a new Target Architecture cycle.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Architecture Vision`,
+            dest: `Phase B (and C, D)`,
+            targetPhase: `B`,
+            status: `Approved`,
+            desc: `Aspirational summary of the Target Architecture, business value, mapped requirements, and stakeholder agreement.`
+          },
+          {
+            name: `Statement of Architecture Work`,
+            dest: `Phase B–G (Project Control)`,
+            targetPhase: `B`,
+            status: `Approved`,
+            desc: `Primary control document defining scope, roles, schedule, deliverables, and acceptance criteria.`
+          },
+          {
+            name: `Architecture Definition Document (Draft)`,
+            dest: `Phase B`,
+            targetPhase: `B`,
+            status: `Draft`,
+            desc: `Container initialized with summary views of Business, Data, Application, and Technology Architectures.`
+          },
+          {
+            name: `Capability Assessment & Communications Plan`,
+            dest: `Phase E & Governance`,
+            targetPhase: `E`,
+            status: `Draft / Approved`,
+            desc: `Evaluation of enterprise/EA readiness, initial risk log, and stakeholder communications schedule.`
+          }
+        ],
+        note: `All architecture development cycles start in Phase A. Alternatives and trade-offs presented here surface hidden stakeholder agendas and priorities early.`
+      },
+
+      B: {
+        id: `B`,
+        code: `PHASE B · ARCHITECTURE DEFINITION`,
+        shortLabel: `Phase B`,
+        title: `Business Architecture`,
+        subtitle: `Capabilities, Value Delivery, Processes & Organization`,
+        stageTag: `Domain Architecture`,
+        abstraction: `Conceptual → Logical`,
+        domains: [`Business Architecture`],
+        purpose: `Develops the holistic, multi-dimensional Business Architecture—covering capabilities, end-to-end value delivery, organizational structure, and key business processes—to support the agreed Architecture Vision.`,
+        scope: [
+          `Select reference models, viewpoints, and modeling tools matching stakeholder concerns`,
+          `Develop Baseline Business Architecture description, reusing assets from the Architecture Repository`,
+          `Develop Target Business Architecture catalogs, matrices, and diagrams with documented decision rationale`,
+          `Perform Gap Analysis between Baseline and Target Business Architecture and identify candidate roadmap items`
+        ],
+        objectives: [
+          `Develop the Target Business Architecture describing how the enterprise operates to achieve business goals and respond to strategic drivers`,
+          `Identify candidate Architecture Roadmap components based upon gaps between Baseline and Target Business Architectures`
+        ],
+        techniques: [`Gap Analysis`, `Business Scenarios`, `Operational Interoperability`, `Building Block Evolution`],
+        incomingPhases: [`A`, `REQ`],
+        outgoingPhases: [`C`, `E`, `REQ`],
+        repoAccess: {
+          metamodel: `read`,
+          capability: `read`,
+          landscape: `both`,
+          standards: `read`,
+          reference: `read`,
+          governance: `none`,
+          requirements: `both`,
+          solutions: `none`
+        },
+        inputs: [
+          {
+            name: `Architecture Vision & Statement of Work`,
+            source: `Phase A`,
+            targetPhase: `A`,
+            desc: `Approved project boundary, business value goals, stakeholder concerns, and draft vision summary.`
+          },
+          {
+            name: `Architecture Definition Document (Draft)`,
+            source: `Phase A`,
+            targetPhase: `A`,
+            desc: `Initial architectural container ready to be populated with detailed Baseline and Target Business views.`
+          },
+          {
+            name: `Architecture Requirements Specification`,
+            source: `Requirements Management`,
+            targetPhase: `REQ`,
+            desc: `Traceable business requirements and operational constraints stored in the Requirements Repository.`
+          },
+          {
+            name: `Business Reference Models & Baseline Assets`,
+            source: `Architecture Repository`,
+            targetPhase: ``,
+            desc: `Existing Business Building Blocks, capability maps, and industry reference models from the Architecture Continuum.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Architecture Definition Document (Business)`,
+            dest: `Phase C & Phase E`,
+            targetPhase: `C`,
+            status: `Draft → Approved`,
+            desc: `Baseline & Target Business Architecture models, viewpoints, rationale, repository mapping, and Gap Analysis.`
+          },
+          {
+            name: `Architecture Requirements Specification (Updated)`,
+            dest: `Phase C & Req. Management`,
+            targetPhase: `REQ`,
+            status: `Updated`,
+            desc: `Refined quantitative business and operational interoperability requirements.`
+          },
+          {
+            name: `Candidate Architecture Roadmap Components`,
+            dest: `Phase E`,
+            targetPhase: `E`,
+            status: `Draft`,
+            desc: `Business Architecture gaps (New or Eliminated ABBs) requiring work packages.`
+          },
+          {
+            name: `Reusable Business Building Blocks`,
+            dest: `Architecture Repository`,
+            targetPhase: ``,
+            status: `Published`,
+            desc: `Validated business building blocks and patterns published back to the Architecture Landscape.`
+          }
+        ],
+        note: `Phase B frequently executes concurrently and iteratively with Phases C and D (Figure 8) until the integrated candidate architecture passes stakeholder acceptance.`
+      },
+
+      C: {
+        id: `C`,
+        code: `PHASE C · ARCHITECTURE DEFINITION`,
+        shortLabel: `Phase C`,
+        title: `Information Systems Architectures`,
+        subtitle: `Data Architecture & Application Architecture`,
+        stageTag: `Dual Domain`,
+        abstraction: `Conceptual → Logical`,
+        domains: [`Data Architecture`, `Application Architecture`],
+        purpose: `Develops the Data Architecture (structure of logical and physical data assets and data management resources) and Application Architecture (blueprint of applications, interactions, and relationships to core business processes).`,
+        scope: [
+          `Execute the 4-step ABB evolution pattern across both Data and Application domains`,
+          `Define Data models: business data model, logical data model, data management process models, and Data Entity/Business Function matrix`,
+          `Define Application blueprints: application interactions, process support views, and Information Interoperability specs`,
+          `Perform Gap Analysis for both Data and Application Architectures to surface missing or superseded building blocks`
+        ],
+        objectives: [
+          `Develop Target Data and Target Application Architectures enabling the Business Architecture and Architecture Vision`,
+          `Identify candidate Architecture Roadmap components based upon gaps between Baseline and Target Data and Application Architectures`
+        ],
+        techniques: [`Gap Analysis`, `Information Interoperability`, `Building Block Evolution`, `Architecture Alternatives`],
+        incomingPhases: [`B`, `REQ`],
+        outgoingPhases: [`D`, `E`, `REQ`],
+        repoAccess: {
+          metamodel: `read`,
+          capability: `none`,
+          landscape: `both`,
+          standards: `read`,
+          reference: `read`,
+          governance: `none`,
+          requirements: `both`,
+          solutions: `none`
+        },
+        inputs: [
+          {
+            name: `Business Architecture Views & Gaps`,
+            source: `Phase B`,
+            targetPhase: `B`,
+            desc: `Target business processes, capabilities, and information flows that Data and Application systems must support.`
+          },
+          {
+            name: `Architecture Vision & Statement of Work`,
+            source: `Phase A`,
+            targetPhase: `A`,
+            desc: `Scope boundaries, architecture principles, and stakeholder concerns governing IS choices.`
+          },
+          {
+            name: `Architecture Requirements Specification`,
+            source: `Requirements Management`,
+            targetPhase: `REQ`,
+            desc: `Updated requirements including privacy documentation controls, data governance, and interoperability needs.`
+          },
+          {
+            name: `Data & Application Standards / Reference Models`,
+            source: `Architecture Repository`,
+            targetPhase: ``,
+            desc: `Existing logical/physical data assets, application portfolios, and Standards Library constraints.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Architecture Definition Document (Data & App)`,
+            dest: `Phase D & Phase E`,
+            targetPhase: `D`,
+            status: `Draft → Approved`,
+            desc: `Baseline & Target Data and Application models, Data Entity/Business Function matrix, viewpoints, and Gap Analysis.`
+          },
+          {
+            name: `Architecture Requirements Specification (Updated)`,
+            dest: `Phase D & Req. Management`,
+            targetPhase: `REQ`,
+            status: `Updated`,
+            desc: `Detailed content of information exchanges and rules for how applications share services and data.`
+          },
+          {
+            name: `Candidate Architecture Roadmap Components`,
+            dest: `Phase E`,
+            targetPhase: `E`,
+            status: `Draft`,
+            desc: `Data and Application ABBs marked as New or Eliminated for migration consideration.`
+          },
+          {
+            name: `Reusable Data & Application Building Blocks`,
+            dest: `Architecture Repository`,
+            targetPhase: ``,
+            status: `Published`,
+            desc: `Cataloged logical data and application patterns added to the Architecture Landscape.`
+          }
+        ],
+        note: `Data and Application Architectures may be developed sequentially (Data first or Application first) or concurrently depending on enterprise context.`
+      },
+
+      D: {
+        id: `D`,
+        code: `PHASE D · ARCHITECTURE DEFINITION`,
+        shortLabel: `Phase D`,
+        title: `Technology Architecture`,
+        subtitle: `Digital, Cloud, Software & Hardware Infrastructure`,
+        stageTag: `Domain Architecture`,
+        abstraction: `Logical → Physical`,
+        domains: [`Technology Architecture`],
+        purpose: `Develops the Target Technology Architecture—covering digital services, cloud, IoT, middleware, networks, processing, and hardware/software infrastructure capabilities—to deliver business, data, and application building blocks.`,
+        scope: [
+          `Apply the 4-step ABB evolution pattern to Technology services and components`,
+          `Define computing environments and locations (e.g., development, production) and expected processing load distribution`,
+          `Specify physical network communications, hardware/network specifications, and Technical Interoperability mechanisms`,
+          `Perform Gap Analysis between Baseline and Target Technology Architectures and map standards compliance`
+        ],
+        objectives: [
+          `Develop the Target Technology Architecture enabling the Architecture Vision and target business, data, and application building blocks`,
+          `Identify candidate Architecture Roadmap components based upon gaps between Baseline and Target Technology Architectures`
+        ],
+        techniques: [`Gap Analysis`, `Technical Interoperability`, `Building Block Evolution`, `Trade-Off Analysis`],
+        incomingPhases: [`C`, `REQ`],
+        outgoingPhases: [`E`, `REQ`],
+        repoAccess: {
+          metamodel: `read`,
+          capability: `none`,
+          landscape: `both`,
+          standards: `both`,
+          reference: `read`,
+          governance: `none`,
+          requirements: `both`,
+          solutions: `read`
+        },
+        inputs: [
+          {
+            name: `Architecture Definition Document (B & C)`,
+            source: `Phase C (and Phase B)`,
+            targetPhase: `C`,
+            desc: `Business, Data, and Application building blocks requiring hosting, connectivity, and digital platform services.`
+          },
+          {
+            name: `Architecture Vision & Statement of Work`,
+            source: `Phase A`,
+            targetPhase: `A`,
+            desc: `Governing principles, security/digital goals, and project constraints.`
+          },
+          {
+            name: `Architecture Requirements Specification`,
+            source: `Requirements Management`,
+            targetPhase: `REQ`,
+            desc: `Non-functional, performance, load, and technical exchange requirements.`
+          },
+          {
+            name: `Technology Standards & Infrastructure Landscape`,
+            source: `Standards Library / Repository`,
+            targetPhase: ``,
+            desc: `Approved vendor technologies, cloud platforms, middleware, and existing infrastructure baselines.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Architecture Definition Document (Technology)`,
+            dest: `Phase E`,
+            targetPhase: `E`,
+            status: `Draft → Approved`,
+            desc: `Baseline & Target Technology views, environments/locations, load distribution, network/hardware specs, and Gap Analysis.`
+          },
+          {
+            name: `Architecture Requirements Specification (Updated)`,
+            dest: `Phase E & Req. Management`,
+            targetPhase: `REQ`,
+            status: `Updated`,
+            desc: `Technical interoperability mechanisms and infrastructure compliance criteria.`
+          },
+          {
+            name: `Candidate Architecture Roadmap Components`,
+            dest: `Phase E`,
+            targetPhase: `E`,
+            status: `Draft`,
+            desc: `Technology infrastructure gaps consolidated with Business, Data, and Application gaps.`
+          },
+          {
+            name: `Technology Standards & Building Blocks`,
+            dest: `Standards Library / Repository`,
+            targetPhase: ``,
+            status: `Published`,
+            desc: `Reusable Technology Building Blocks and updated platform standards.`
+          }
+        ],
+        note: `No practitioner can consider a technology change in isolation without evaluating its impact across Business, Data, and Application domains and resulting gaps.`
+      },
+
+      E: {
+        id: `E`,
+        code: `PHASE E · SOLUTIONS & ROADMAP`,
+        shortLabel: `Phase E`,
+        title: `Opportunities and Solutions`,
+        subtitle: `Delivery Vehicles, SBB Selection & Transition Architectures`,
+        stageTag: `Implementation Planning`,
+        abstraction: `Logical → Physical`,
+        domains: [`All 4 Domains (Consolidated)`, `Solutions Continuum`],
+        purpose: `Conducts initial implementation planning, selects Solution Building Blocks (SBBs) and delivery vehicles (e.g., COTS, SaaS, custom) to realize Architecture Building Blocks, and defines Transition Architectures and the initial Architecture Roadmap.`,
+        scope: [
+          `Consolidate all gaps across Phases B, C, and D and group them into actionable work packages with value and effort estimates`,
+          `Select concrete Solution Building Blocks (SBBs) and delivery vehicles to fulfill Target ABBs and interoperability needs`,
+          `Determine whether an incremental approach is needed and define Transition Architectures delivering continuous business value`,
+          `Evaluate Business Transformation Readiness (human, cultural, and operational dimensions) and assemble the initial roadmap`
+        ],
+        objectives: [
+          `Generate the initial complete version of the Architecture Roadmap based on gap analysis and candidate components from B, C, and D`,
+          `Determine whether an incremental approach is required and identify Transition Architectures delivering continuous business value`,
+          `Define the overall Solution Building Blocks (SBBs) to finalize the Target Architecture based on the ABBs`
+        ],
+        techniques: [`Gap Consolidation`, `Business Transformation Readiness Assessment`, `Interoperability Solution Selection`],
+        incomingPhases: [`D`, `B`, `C`, `REQ`],
+        outgoingPhases: [`F`, `REQ`],
+        repoAccess: {
+          metamodel: `read`,
+          capability: `read`,
+          landscape: `read`,
+          standards: `read`,
+          reference: `read`,
+          governance: `none`,
+          requirements: `both`,
+          solutions: `both`
+        },
+        inputs: [
+          {
+            name: `Candidate Roadmap Components (B, C, D)`,
+            source: `Phases B, C, and D`,
+            targetPhase: `D`,
+            desc: `Consolidated list of business, data, application, and technology gaps between Baseline and Target states.`
+          },
+          {
+            name: `Architecture Definition Document & Req. Spec`,
+            source: `Phase D & Req. Management`,
+            targetPhase: `D`,
+            desc: `Complete four-domain Baseline and Target models plus quantitative compliance requirements.`
+          },
+          {
+            name: `Capability Assessment`,
+            source: `Phase A / Repository`,
+            targetPhase: `A`,
+            desc: `Assessment of organizational and technical capabilities available to execute transformation.`
+          },
+          {
+            name: `Solutions Landscape & Solutions Continuum`,
+            source: `Architecture Repository`,
+            targetPhase: ``,
+            desc: `Existing deployed or planned SBBs, vendor offerings, and reusable solution patterns.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Architecture Roadmap (Initial)`,
+            dest: `Phase F`,
+            targetPhase: `F`,
+            status: `Draft`,
+            desc: `Time-phased progression from Baseline to Target Architecture showing work packages and Transition Architectures.`
+          },
+          {
+            name: `Implementation and Migration Plan (Outline)`,
+            dest: `Phase F`,
+            targetPhase: `F`,
+            status: `Draft`,
+            desc: `Initial Implementation and Migration Strategy identifying delivery vehicles and project groupings.`
+          },
+          {
+            name: `Architecture Definition Document (Transitions)`,
+            dest: `Phase F`,
+            targetPhase: `F`,
+            status: `Updated`,
+            desc: `Updated with formal Transition Architecture states when incremental delivery is selected.`
+          },
+          {
+            name: `Capability Assessment (Updated) & SBBs`,
+            dest: `Phase F & Solutions Landscape`,
+            targetPhase: `F`,
+            status: `Updated`,
+            desc: `Refined readiness findings and finalized Solution Building Block selections.`
+          }
+        ],
+        note: `Phase E bridges the gap between logical Architecture Building Blocks (ABBs) defined in B–D and physical/procured Solution Building Blocks (SBBs).`
+      },
+
+      F: {
+        id: `F`,
+        code: `PHASE F · MIGRATION & PORTFOLIO ALIGNMENT`,
+        shortLabel: `Phase F`,
+        title: `Migration Planning`,
+        subtitle: `Finalized Implementation Plan & Portfolio Coordination`,
+        stageTag: `Planning Sign-Off`,
+        abstraction: `Physical`,
+        domains: [`All 4 Domains (Execution Plan)`],
+        purpose: `Addresses how to move from the Baseline to the Target Architectures by finalizing a detailed Implementation and Migration Plan, coordinating with the enterprise change portfolio, and confirming business value and cost with stakeholders.`,
+        scope: [
+          `Confirm business value, costs, resource availability, and dependencies of work packages and Transition Architectures`,
+          `Adjust stakeholder priorities and preferences in response to value, effort, and transformation risk`,
+          `Coordinate the Implementation and Migration Plan with the enterprise’s overall change and portfolio management approach`,
+          `Finalize Architecture Roadmap, Transition Architectures, Implementation Governance Model, and approved project schedule`
+        ],
+        objectives: [
+          `Finalize the Architecture Roadmap and the supporting Implementation and Migration Plan`,
+          `Ensure the Implementation and Migration Plan is coordinated with the enterprise’s overall change portfolio`,
+          `Ensure that the business value and cost of work packages and Transition Architectures are understood by key stakeholders`
+        ],
+        techniques: [`Business Transformation Readiness Assessment`, `Portfolio Prioritization`, `Logical Interoperability Implementation`, `Risk Assessment`],
+        incomingPhases: [`E`, `REQ`],
+        outgoingPhases: [`G`, `REQ`],
+        repoAccess: {
+          metamodel: `none`,
+          capability: `read`,
+          landscape: `read`,
+          standards: `read`,
+          reference: `none`,
+          governance: `write`,
+          requirements: `both`,
+          solutions: `write`
+        },
+        inputs: [
+          {
+            name: `Architecture Roadmap (Initial)`,
+            source: `Phase E`,
+            targetPhase: `E`,
+            desc: `Work packages, dependencies, and candidate Transition Architectures from Phase E.`
+          },
+          {
+            name: `Outline Implementation & Migration Strategy`,
+            source: `Phase E`,
+            targetPhase: `E`,
+            desc: `Initial delivery vehicles and sequencing options requiring cost, risk, and value validation.`
+          },
+          {
+            name: `Architecture Definition Document & Req. Spec`,
+            source: `Phase E & Req. Management`,
+            targetPhase: `E`,
+            desc: `Complete Target and Transition Architecture specifications and quantitative criteria.`
+          },
+          {
+            name: `Business Transformation Readiness Assessment`,
+            source: `Phase E`,
+            targetPhase: `E`,
+            desc: `Human and organizational readiness issues that must be mitigated in the migration plan.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Implementation and Migration Plan (Finalized)`,
+            dest: `Phase G`,
+            targetPhase: `G`,
+            status: `Approved`,
+            desc: `Approved set of implementation projects with objectives, constraints, required resources, and start/finish dates.`
+          },
+          {
+            name: `Architecture Roadmap (Finalized)`,
+            dest: `Phase G & Repository`,
+            targetPhase: `G`,
+            status: `Approved`,
+            desc: `Signed-off progression of change from Baseline through Transition states to Target Architecture.`
+          },
+          {
+            name: `Architecture Definition & Req. Spec (Finalized)`,
+            dest: `Phase G`,
+            targetPhase: `G`,
+            status: `Approved`,
+            desc: `Baseline-controlled qualitative and quantitative specifications handed over to implementation governance.`
+          },
+          {
+            name: `Implementation Governance Model (Prepared)`,
+            dest: `Phase G`,
+            targetPhase: `G`,
+            status: `Draft / Approved`,
+            desc: `Governance checkpoints, roles, and success/failure criteria (plus new Requests for Architecture Work if needed).`
+          }
+        ],
+        note: `Phase F outputs an approved portfolio of projects with explicit objectives, resource commitments, and start/finish dates ready for governed execution.`
+      },
+
+      G: {
+        id: `G`,
+        code: `PHASE G · ARCHITECTURAL OVERSIGHT`,
+        shortLabel: `Phase G`,
+        title: `Implementation Governance`,
+        subtitle: `Compliance, Architecture Contracts & Agile Value Guarding`,
+        stageTag: `Execution Oversight`,
+        abstraction: `Physical`,
+        domains: [`All 4 Domains (Solution Realization)`],
+        purpose: `Provides architectural oversight for implementation projects—ensuring conformance with the Target Architecture via Architecture Contracts and Compliance Assessments, monitoring risks, and guarding enterprise value across both plan-driven and Agile delivery.`,
+        scope: [
+          `Direct and control implementation teams using Architecture Contracts and the Architecture Requirements Specification`,
+          `Conduct Architecture Compliance Reviews at governance checkpoints and document Compliance Assessments`,
+          `Serve stakeholders in Agile software development projects by guarding mission, vision, goals, and investment roadmap`,
+          `Monitor ongoing risks (updating risk worksheets) and process implementation-driven Change Requests`
+        ],
+        objectives: [
+          `Ensure conformance with the Target Architecture by Implementation Projects`,
+          `Perform appropriate Architecture Governance functions for the solution and any implementation-driven architecture Change Requests`
+        ],
+        techniques: [`Architecture Compliance Reviews`, `Risk Monitoring & Mitigation`, `Architecture Contract Governance`, `Agile Alignment`],
+        incomingPhases: [`F`, `REQ`],
+        outgoingPhases: [`H`, `REQ`],
+        repoAccess: {
+          metamodel: `none`,
+          capability: `read`,
+          landscape: `write`,
+          standards: `read`,
+          reference: `none`,
+          governance: `both`,
+          requirements: `read`,
+          solutions: `write`
+        },
+        inputs: [
+          {
+            name: `Implementation and Migration Plan (Finalized)`,
+            source: `Phase F`,
+            targetPhase: `F`,
+            desc: `Approved project portfolio, schedules, transition milestones, and resource allocations.`
+          },
+          {
+            name: `Architecture Definition Document & Roadmap`,
+            source: `Phase F`,
+            targetPhase: `F`,
+            desc: `Qualitative intent and target state blueprints guiding solution implementation.`
+          },
+          {
+            name: `Architecture Requirements Specification`,
+            source: `Phase F & Req. Management`,
+            targetPhase: `REQ`,
+            desc: `Quantitative, testable criteria against which implementation choices are verified.`
+          },
+          {
+            name: `Implementation Governance Model & Risk Logs`,
+            source: `Phase F / Governance Repo`,
+            targetPhase: `F`,
+            desc: `Checkpoints, review procedures, and risk mitigation worksheets created earlier in the cycle.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Architecture Contracts`,
+            dest: `Implementation Teams & Phase H`,
+            targetPhase: `H`,
+            status: `Approved`,
+            desc: `Binding agreements detailing scope, conformance requirements, metrics, and SLAs between architects and implementers.`
+          },
+          {
+            name: `Compliance Assessment`,
+            dest: `Phase H & Governance Repository`,
+            targetPhase: `H`,
+            status: `Approved`,
+            desc: `Formal compliance review record verifying solution alignment or identifying non-conformance.`
+          },
+          {
+            name: `Implementation Governance Model (Executed)`,
+            dest: `Phase H & Governance Repository`,
+            targetPhase: `H`,
+            status: `Approved`,
+            desc: `Operational governance records, checkpoint sign-offs, and updated risk monitoring worksheets.`
+          },
+          {
+            name: `Change Requests & Compliant Solutions`,
+            dest: `Phase H & Solutions Landscape`,
+            targetPhase: `H`,
+            status: `Submitted / Deployed`,
+            desc: `Implementation-driven dispensations or change triggers, plus deployed Solution Building Blocks.`
+          }
+        ],
+        note: `In Phase G, the TOGAF Standard aligns directly with Agile development: the architect guards enterprise value rather than dictating low-level sprint design.`
+      },
+
+      H: {
+        id: `H`,
+        code: `PHASE H · CONTINUOUS VALUE & EVOLUTION`,
+        shortLabel: `Phase H`,
+        title: `Architecture Change Management`,
+        subtitle: `Value Realization, Dispensations & Next-Cycle Triggers`,
+        stageTag: `Cycle Closure & Renewal`,
+        abstraction: `Contextual (Re-evaluation)`,
+        domains: [`All 4 Domains (Lifecycle Management)`],
+        purpose: `Establishes procedures for managing changes to the deployed architecture, monitors value realization and shifting stakeholder preferences, and decides whether to initiate a new ADM cycle to address emerging shortfalls.`,
+        scope: [
+          `Assess gaps between approved target/stakeholder preference and actual value realization from prior implementation work`,
+          `Track changes in business drivers, technology trends, and stakeholder priorities`,
+          `Evaluate Change Requests and dispensations via Requirements Impact Assessments`,
+          `Determine whether to manage changes incrementally or issue a new Request for Architecture Work (re-entering Phase A or Preliminary)`
+        ],
+        objectives: [
+          `Ensure that the architecture development cycle is maintained`,
+          `Ensure that the Architecture Governance framework is executed`,
+          `Ensure that the Enterprise Architecture Capability meets current requirements`
+        ],
+        techniques: [`Requirements Impact Assessment`, `Value Realization Monitoring`, `Architecture Governance`],
+        incomingPhases: [`G`, `REQ`],
+        outgoingPhases: [`A`, `PRE`, `REQ`],
+        repoAccess: {
+          metamodel: `none`,
+          capability: `both`,
+          landscape: `both`,
+          standards: `read`,
+          reference: `none`,
+          governance: `both`,
+          requirements: `both`,
+          solutions: `read`
+        },
+        inputs: [
+          {
+            name: `Architecture Contracts & Compliance Assessments`,
+            source: `Phase G`,
+            targetPhase: `G`,
+            desc: `Completed project compliance records, SLAs, and lessons learned from implementation.`
+          },
+          {
+            name: `Implementation Governance Model`,
+            source: `Phase G`,
+            targetPhase: `G`,
+            desc: `Ongoing governance processes, roles, and criteria for evaluating architectural change.`
+          },
+          {
+            name: `Change Requests`,
+            source: `Phase G / Business & Tech Drivers`,
+            targetPhase: `G`,
+            desc: `Requests for dispensation or shifts in technology/business environment impacting the current baseline.`
+          },
+          {
+            name: `Deployed Solutions & Architecture Landscape`,
+            source: `Architecture Repository`,
+            targetPhase: ``,
+            desc: `Operational baseline performance data used to assess realized value versus expected target.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Request for Architecture Work`,
+            dest: `Phase A (New Cycle)`,
+            targetPhase: `A`,
+            status: `Approved`,
+            desc: `Formal direction to proceed with a new Target Architecture development cycle when major gaps emerge.`
+          },
+          {
+            name: `Requirements Impact Assessment`,
+            dest: `Requirements Management & Phase A`,
+            targetPhase: `REQ`,
+            status: `Approved`,
+            desc: `Evaluation of change implications, affected ADM phases, and revised requirement priorities.`
+          },
+          {
+            name: `Approved Change Requests & Dispensations`,
+            dest: `Governance Repository`,
+            targetPhase: ``,
+            status: `Approved`,
+            desc: `Formalized decisions on minor architectural adjustments or temporary compliance exceptions.`
+          },
+          {
+            name: `EA Capability & Landscape Updates`,
+            dest: `Preliminary Phase & Repository`,
+            targetPhase: `PRE`,
+            status: `Updated`,
+            desc: `Updates to the baseline Architecture Landscape and triggers to evolve the Enterprise Architecture Capability.`
+          }
+        ],
+        note: `Phase H closes the ADM loop by converting operational feedback and shifting stakeholder preferences into controlled renewal.`
+      },
+
+      REQ: {
+        id: `REQ`,
+        code: `CENTRAL HUB · CONTINUOUS PHASE`,
+        shortLabel: `Req. Mgmt`,
+        title: `Requirements Management`,
+        subtitle: `Traceable Governance of Requirements Across Phases A–H`,
+        stageTag: `Continuous Core`,
+        abstraction: `All Abstraction Levels`,
+        domains: [`Cross-Cutting (Business, Data, Application, Technology)`],
+        purpose: `Operates a continuous, centralized process for identifying, storing, validating, and feeding Architecture Requirements throughout all phases of the ADM, ensuring changes are governed and traceable from organizational strategy to detailed specifications.`,
+        scope: [
+          `Maintain clear end-to-end traceability from organization vision, mission, and business model to testable requirement statements`,
+          `Receive newly discovered requirements, constraints, and Change Requests from any active ADM phase (A–H)`,
+          `Execute Requirements Impact Assessments when new facts invalidate existing architecture assumptions`,
+          `Supply authorized, prioritized requirements from the Architecture Requirements Repository to whichever phase is executing`
+        ],
+        objectives: [
+          `Ensure that the Requirements Management process is sustained and operates for all relevant ADM phases`,
+          `Manage Architecture Requirements identified during any execution of the ADM cycle or a phase`,
+          `Ensure that relevant Architecture Requirements are available for use by each phase as the phase is executed`
+        ],
+        techniques: [`Requirements Traceability`, `Requirements Impact Assessment`, `Governance & Change Control`],
+        incomingPhases: [`A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
+        outgoingPhases: [`A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
+        repoAccess: {
+          metamodel: `read`,
+          capability: `read`,
+          landscape: `read`,
+          standards: `read`,
+          reference: `none`,
+          governance: `both`,
+          requirements: `both`,
+          solutions: `none`
+        },
+        inputs: [
+          {
+            name: `Business & Stakeholder Requirements`,
+            source: `Phase A & Business Scenarios`,
+            targetPhase: `A`,
+            desc: `High-level strategic drivers, stakeholder concerns, and initial requirement baselines.`
+          },
+          {
+            name: `Domain Requirements & Constraints`,
+            source: `Phases B, C, and D`,
+            targetPhase: `B`,
+            desc: `Operational, data, application, and technical requirements surfaced during architecture modeling.`
+          },
+          {
+            name: `Transition & Implementation Constraints`,
+            source: `Phases E, F, and G`,
+            targetPhase: `E`,
+            desc: `Portfolio constraints, SBB trade-offs, and compliance feedback discovered during planning and implementation.`
+          },
+          {
+            name: `Change Requests & New Facts`,
+            source: `Phase H & Governance`,
+            targetPhase: `H`,
+            desc: `New business or technical information that may invalidate existing architectural assumptions.`
+          }
+        ],
+        outputs: [
+          {
+            name: `Architecture Requirements Specification`,
+            dest: `All Phases (A–H)`,
+            targetPhase: `B`,
+            status: `Controlled / Updated`,
+            desc: `Quantitative, unambiguous, testable criteria defining what solutions must achieve to comply with the architecture.`
+          },
+          {
+            name: `Requirements Impact Assessment`,
+            dest: `Affected Phases & Phase H`,
+            targetPhase: `H`,
+            status: `Approved`,
+            desc: `Assessment identifying invalidated specifications, phases to revisit, and revised stakeholder priorities.`
+          },
+          {
+            name: `Authorized Requirements Baseline`,
+            dest: `Architecture Requirements Repository`,
+            targetPhase: ``,
+            status: `Governed`,
+            desc: `Repository view of all architecture requirements agreed with the Architecture Board.`
+          }
+        ],
+        note: `Requirements Management sits at the center of the ADM circle because every phase both consumes authorized requirements and generates new or refined requirements.`
+      }
+    };
+
+    const REPOSITORY_COMPONENTS = [
+      { id: `metamodel`, label: `Architecture Metamodel` },
+      { id: `capability`, label: `Architecture Capability` },
+      { id: `landscape`, label: `Architecture Landscape` },
+      { id: `standards`, label: `Standards Library` },
+      { id: `reference`, label: `Reference Library` },
+      { id: `governance`, label: `Governance Repository` },
+      { id: `requirements`, label: `Arch. Requirements Repo` },
+      { id: `solutions`, label: `Solutions Landscape` }
+    ];
+
+    const DELIVERABLES = [
+      {
+        name: `Architecture Principles`,
+        section: `8.4.3`,
+        origin: `PRE`,
+        phases: [`PRE`, `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
+        category: `Direction`,
+        summary: `General rules and guidelines governing architecture work, trade-offs, and decision precedence.`
+      },
+      {
+        name: `Business Principles, Goals & Drivers`,
+        section: `8.4.7`,
+        origin: `PRE`,
+        phases: [`PRE`, `A`, `B`, `REQ`],
+        category: `Direction`,
+        summary: `Enterprise business principles, goals, and drivers restated in Preliminary and verified in Phase A.`
+      },
+      {
+        name: `Request for Architecture Work`,
+        section: `8.4.14`,
+        origin: `PRE`,
+        phases: [`PRE`, `A`, `F`, `H`],
+        category: `Direction`,
+        summary: `Document sent from the sponsoring organization to trigger an ADM architecture development cycle.`
+      },
+      {
+        name: `Architecture Vision`,
+        section: `8.4.6`,
+        origin: `A`,
+        phases: [`A`, `B`, `C`, `D`, `E`],
+        category: `Direction`,
+        summary: `Succinct aspirational description of Target Architecture business value, concerns, and summary views.`
+      },
+      {
+        name: `Statement of Architecture Work`,
+        section: `8.4.16`,
+        origin: `A`,
+        phases: [`A`, `B`, `C`, `D`, `E`, `F`, `G`],
+        category: `Governance`,
+        summary: `Primary project control deliverable defining scope, roles, schedule, acceptance criteria, and approvals.`
+      },
+      {
+        name: `Communications Plan`,
+        section: `8.4.10`,
+        origin: `A`,
+        phases: [`A`, `B`, `C`, `D`, `E`, `F`, `G`],
+        category: `Governance`,
+        summary: `Plan ensuring the right architecture information is delivered to the right stakeholders at the right time.`
+      },
+      {
+        name: `Capability Assessment`,
+        section: `8.4.8`,
+        origin: `A`,
+        phases: [`PRE`, `A`, `E`, `F`],
+        category: `Planning`,
+        summary: `Evaluates enterprise and EA team capability maturity and readiness to absorb transformation.`
+      },
+      {
+        name: `Architecture Definition Document`,
+        section: `8.4.2`,
+        origin: `A`,
+        phases: [`A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
+        category: `Architecture`,
+        summary: `Qualitative container for core Business, Data, Application, and Technology models across Baseline, Transition, and Target states.`
+      },
+      {
+        name: `Architecture Requirements Specification`,
+        section: `8.4.4`,
+        origin: `REQ`,
+        phases: [`REQ`, `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
+        category: `Architecture`,
+        summary: `Quantitative companion to the Definition Document stating measurable compliance criteria for implementation.`
+      },
+      {
+        name: `Architecture Roadmap`,
+        section: `8.4.5`,
+        origin: `E`,
+        phases: [`B`, `C`, `D`, `E`, `F`, `G`],
+        category: `Planning`,
+        summary: `Shows progression of change from Baseline to Target Architecture via work packages and Transition Architectures.`
+      },
+      {
+        name: `Implementation and Migration Plan`,
+        section: `8.4.12`,
+        origin: `F`,
+        phases: [`E`, `F`, `G`],
+        category: `Planning`,
+        summary: `Finalized portfolio-aligned plan detailing approved projects, objectives, constraints, resources, and dates.`
+      },
+      {
+        name: `Implementation Governance Model`,
+        section: `8.4.13`,
+        origin: `F`,
+        phases: [`F`, `G`, `H`],
+        category: `Governance`,
+        summary: `Defines governance processes, organization structure, roles, checkpoints, and success/failure criteria.`
+      },
+      {
+        name: `Architecture Contract`,
+        section: `8.4.1`,
+        origin: `G`,
+        phases: [`F`, `G`, `H`],
+        category: `Governance`,
+        summary: `Agreement directing and controlling implementation teams with conformance requirements, metrics, and SLAs.`
+      },
+      {
+        name: `Compliance Assessment`,
+        section: `8.4.11`,
+        origin: `G`,
+        phases: [`G`, `H`],
+        category: `Governance`,
+        summary: `Documents outcomes of Architecture Compliance Reviews evaluating solutions against contracts and specs.`
+      },
+      {
+        name: `Change Request`,
+        section: `8.4.9`,
+        origin: `G`,
+        phases: [`G`, `H`, `REQ`],
+        category: `Governance`,
+        summary: `Requests a dispensation or triggers a further cycle of architecture work when reality or priorities shift.`
+      },
+      {
+        name: `Requirements Impact Assessment`,
+        section: `8.4.15`,
+        origin: `H`,
+        phases: [`H`, `REQ`, `A`],
+        category: `Architecture`,
+        summary: `Assesses new facts or Change Requests to identify affected phases and revised requirement priorities.`
+      }
+    ];
+
+    /* Stylized Gantt data modeled after Figure 8: Iteration via Information Flow */
+    const GANTT_BARS = [
+      { phase: `PRE`, label: `Preliminary`, start: 0, width: 16 },
+      { phase: `A`, label: `A · Vision`, start: 10, width: 22 },
+      { phase: `B`, label: `B · Business`, start: 22, width: 34 },
+      { phase: `C`, label: `C · Data & App`, start: 26, width: 34 },
+      { phase: `D`, label: `D · Technology`, start: 30, width: 32 },
+      { phase: `E`, label: `E · Opp & Sol`, start: 52, width: 22 },
+      { phase: `F`, label: `F · Migration`, start: 64, width: 20 },
+      { phase: `G`, label: `G · Impl. Gov`, start: 76, width: 18 },
+      { phase: `H`, label: `H · Change Mgmt`, start: 86, width: 14 },
+      { phase: `REQ`, label: `Req. Mgmt`, start: 10, width: 90 }
+    ];
+
+    let activePhaseId = `A`;
+    let traceFlowEnabled = true;
+    let selectedDeliverableName = null;
+    let admChartInstance = null;
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function selectPhase(phaseId) {
+      if (!PHASES[phaseId]) return;
+      activePhaseId = phaseId;
+      updatePhaseUI();
+      if (document.getElementById('filter-phase') && document.getElementById('filter-phase').value === 'ACTIVE') {
+        renderDeliverablesTable();
+      }
+    }
+
+    function stepPhase(delta) {
+      const idx = PHASE_ORDER.indexOf(activePhaseId);
+      const nextIdx = (idx + delta + PHASE_ORDER.length) % PHASE_ORDER.length;
+      selectPhase(PHASE_ORDER[nextIdx]);
+    }
+
+    function toggleTraceMode() {
+      traceFlowEnabled = !traceFlowEnabled;
+      const btn = document.getElementById('btn-trace-toggle');
+      const badge = document.getElementById('diagram-mode-badge');
+      if (btn) btn.setAttribute('aria-pressed', traceFlowEnabled ? 'true' : 'false');
+      if (badge) badge.textContent = traceFlowEnabled ? `Flow Trace Active` : `Cycle Overview`;
+      updateDiagramStates();
+    }
+
+    function handleNodeKey(event, phaseId) {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        selectPhase(phaseId);
+      } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        stepPhase(1);
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        stepPhase(-1);
+      }
+    }
+
+    function updatePhaseUI() {
+      const phase = PHASES[activePhaseId];
+      if (!phase) return;
+
+      // Update phase chips
+      const chips = document.querySelectorAll('.phase-chip');
+      chips.forEach((chip) => {
+        const isCurrent = chip.dataset.phase === activePhaseId;
+        chip.classList.toggle('is-active', isCurrent);
+        chip.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+      });
+
+      // Update Inspector Banner
+      const elCode = document.getElementById('inspector-code');
+      const elTitle = document.getElementById('inspector-title');
+      const elPurpose = document.getElementById('inspector-purpose');
+      const elBadges = document.getElementById('inspector-badges');
+      const elNote = document.getElementById('inspector-note-text');
+
+      if (elCode) elCode.textContent = phase.code;
+      if (elTitle) elTitle.innerHTML = `<strong>${phase.title}</strong> — ${phase.subtitle}`;
+      if (elPurpose) elPurpose.textContent = phase.purpose;
+      if (elNote) elNote.textContent = phase.note;
+
+      if (elBadges) {
+        elBadges.innerHTML = `
+          <span class="tag">${phase.stageTag}</span>
+          <span class="tag tag--neutral">${phase.abstraction}</span>
+        `;
+      }
+
+      // Scope & Objectives
+      const elScope = document.getElementById('inspector-scope');
+      const elObjectives = document.getElementById('inspector-objectives');
+      const elTechniques = document.getElementById('inspector-techniques');
+      const elDomains = document.getElementById('inspector-domains');
+
+      if (elScope) {
+        elScope.innerHTML = phase.scope.map((item) => `<li>${item}</li>`).join('');
+      }
+      if (elObjectives) {
+        elObjectives.innerHTML = phase.objectives.map((item) => `<li>${item}</li>`).join('');
+      }
+      if (elTechniques) {
+        elTechniques.innerHTML = phase.techniques.map((t) => `<span class="tag tag--neutral">${t}</span>`).join('');
+      }
+      if (elDomains) {
+        elDomains.innerHTML = phase.domains.map((d) => `<span class="tag">${d}</span>`).join('');
+      }
+
+      // Inputs & Outputs
+      const elInputs = document.getElementById('inspector-inputs');
+      const elOutputs = document.getElementById('inspector-outputs');
+      const elInTag = document.getElementById('inputs-count-tag');
+      const elOutTag = document.getElementById('outputs-count-tag');
+
+      if (elInTag) elInTag.textContent = `${phase.inputs.length} input${phase.inputs.length === 1 ? '' : 's'}`;
+      if (elOutTag) elOutTag.textContent = `${phase.outputs.length} deliverable${phase.outputs.length === 1 ? '' : 's'}`;
+
+      if (elInputs) {
+        elInputs.innerHTML = phase.inputs.map((inp) => {
+          const jumpBtn = inp.targetPhase
+            ? `<button type="button" class="io-link-btn" onclick="selectPhase('${inp.targetPhase}')">← ${inp.source}</button>`
+            : `<span class="label">${inp.source}</span>`;
+          return `
+            <li class="io-item">
+              <div class="io-item-head">
+                <span class="io-name">${inp.name}</span>
+                ${jumpBtn}
+              </div>
+              <p class="io-desc">${inp.desc}</p>
+            </li>
+          `;
+        }).join('');
+      }
+
+      if (elOutputs) {
+        elOutputs.innerHTML = phase.outputs.map((outp) => {
+          const jumpBtn = outp.targetPhase
+            ? `<button type="button" class="io-link-btn" onclick="selectPhase('${outp.targetPhase}')">→ ${outp.dest}</button>`
+            : `<span class="label">${outp.dest}</span>`;
+          return `
+            <li class="io-item">
+              <div class="io-item-head">
+                <span class="io-name">${outp.name}</span>
+                ${jumpBtn}
+              </div>
+              <p class="io-desc">${outp.desc} <span class="label" style="margin-left: var(--space-xs);">[${outp.status}]</span></p>
+            </li>
+          `;
+        }).join('');
+      }
+
+      renderRepositoryDock(phase);
+      updateDiagramStates();
+      renderGantt();
+      updateChartHighlight();
+    }
+
+    function renderRepositoryDock(phase) {
+      const grid = document.getElementById('repo-grid');
+      const summary = document.getElementById('repo-summary-label');
+      if (!grid) return;
+
+      let readCount = 0;
+      let writeCount = 0;
+
+      grid.innerHTML = REPOSITORY_COMPONENTS.map((comp) => {
+        const mode = phase.repoAccess[comp.id] || 'none';
+        let cls = 'repo-item';
+        let badge = 'Idle';
+        if (mode === 'read') {
+          cls += ' is-read';
+          badge = 'IN (Read)';
+          readCount++;
+        } else if (mode === 'write') {
+          cls += ' is-write';
+          badge = 'OUT (Write)';
+          writeCount++;
+        } else if (mode === 'both') {
+          cls += ' is-both';
+          badge = 'IN / OUT';
+          readCount++;
+          writeCount++;
+        }
+        return `
+          <div class="${cls}">
+            <span>${comp.label}</span>
+            <span class="label">${badge}</span>
+          </div>
+        `;
+      }).join('');
+
+      if (summary) {
+        summary.textContent = `${readCount} read · ${writeCount} written/updated in ${phase.shortLabel}`;
+      }
+    }
+
+    function updateDiagramStates() {
+      const phase = PHASES[activePhaseId];
+      if (!phase) return;
+
+      // Reset all nodes
+      PHASE_ORDER.forEach((id) => {
+        const node = document.getElementById(`node-${id}`);
+        if (!node) return;
+        node.classList.remove('is-selected', 'is-incoming', 'is-outgoing');
+        if (id === activePhaseId) {
+          node.classList.add('is-selected');
+        } else if (traceFlowEnabled) {
+          const isIn = phase.incomingPhases.includes(id);
+          const isOut = phase.outgoingPhases.includes(id);
+          // Prioritize outgoing if both (e.g., REQ or dual feedback), or mark incoming first if distinct
+          if (isOut && !isIn) {
+            node.classList.add('is-outgoing');
+          } else if (isIn && !isOut) {
+            node.classList.add('is-incoming');
+          } else if (isIn && isOut) {
+            node.classList.add('is-incoming');
+          }
+        }
+      });
+
+      // Reset all ring edges
+      const ringEdgeIds = [
+        'edge-PRE-A', 'edge-H-PRE', 'edge-A-B', 'edge-B-C',
+        'edge-C-D', 'edge-D-E', 'edge-E-F', 'edge-F-G', 'edge-G-H', 'edge-H-A'
+      ];
+
+      ringEdgeIds.forEach((edgeId) => {
+        const el = document.getElementById(edgeId);
+        if (!el) return;
+        el.classList.remove('is-in', 'is-out', 'is-dimmed');
+        el.setAttribute('marker-end', 'url(#arrow-muted)');
+
+        if (!traceFlowEnabled) return;
+
+        const parts = edgeId.split('-'); // ['edge', from, to]
+        const from = parts[1];
+        const to = parts[2];
+
+        if (to === activePhaseId && phase.incomingPhases.includes(from)) {
+          el.classList.add('is-in');
+          el.setAttribute('marker-end', 'url(#arrow-in)');
+        } else if (from === activePhaseId && phase.outgoingPhases.includes(to)) {
+          el.classList.add('is-out');
+          el.setAttribute('marker-end', 'url(#arrow-out)');
+        } else {
+          el.classList.add('is-dimmed');
+        }
+      });
+
+      // Reset radial spokes (Requirements Management <-> A..H)
+      const spokePhases = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      spokePhases.forEach((pId) => {
+        const el = document.getElementById(`spoke-${pId}`);
+        if (!el) return;
+        el.classList.remove('is-in', 'is-out', 'is-dimmed');
+        el.setAttribute('marker-start', 'url(#arrow-muted)');
+        el.setAttribute('marker-end', 'url(#arrow-muted)');
+
+        if (!traceFlowEnabled) return;
+
+        if (activePhaseId === 'REQ') {
+          el.classList.add('is-out');
+          el.setAttribute('marker-start', 'url(#arrow-in)');
+          el.setAttribute('marker-end', 'url(#arrow-out)');
+        } else if (pId === activePhaseId) {
+          el.classList.add('is-in');
+          el.setAttribute('marker-start', 'url(#arrow-in)');
+          el.setAttribute('marker-end', 'url(#arrow-out)');
+        } else {
+          el.classList.add('is-dimmed');
+        }
+      });
+    }
+
+    function renderDeliverablesTable() {
+      const tbody = document.getElementById('deliverables-tbody');
+      const countEl = document.getElementById('deliverables-match-count');
+      const searchInput = document.getElementById('search-deliverable');
+      const phaseFilter = document.getElementById('filter-phase');
+      const natureFilter = document.getElementById('filter-nature');
+      if (!tbody) return;
+
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      const phaseVal = phaseFilter ? phaseFilter.value : 'ALL';
+      const natureVal = natureFilter ? natureFilter.value : 'ALL';
+
+      const filtered = DELIVERABLES.filter((d) => {
+        const matchesQuery = !query ||
+          d.name.toLowerCase().includes(query) ||
+          d.summary.toLowerCase().includes(query);
+
+        let matchesPhase = true;
+        if (phaseVal === 'ACTIVE') {
+          matchesPhase = d.phases.includes(activePhaseId);
+        } else if (phaseVal !== 'ALL') {
+          matchesPhase = d.phases.includes(phaseVal);
+        }
+
+        const matchesNature = natureVal === 'ALL' || d.category === natureVal;
+        return matchesQuery && matchesPhase && matchesNature;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Showing ${filtered.length} of ${DELIVERABLES.length} deliverables`;
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="padding: var(--space-lg); color: var(--on-surface-variant);">
+              No deliverables match the current filter. Reset filters or broaden the search term.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((d) => {
+        const isHighlighted = selectedDeliverableName === d.name || d.origin === activePhaseId;
+        const originLabel = PHASES[d.origin] ? PHASES[d.origin].shortLabel : d.origin;
+        const touchedLabels = d.phases.map((p) => (p === 'PRE' ? 'PRE' : p === 'REQ' ? 'REQ' : p)).join(' · ');
+        const safeName = d.name.replace(/'/g, "\\'");
+        return `
+          <tr class="${isHighlighted ? 'is-highlighted' : ''}" onclick="inspectDeliverable('${safeName}', '${d.origin}')">
+            <td>
+              <div style="font-weight: 600;">${d.name}</div>
+              <div class="helper-text" style="margin-top: var(--space-xs);">${d.summary}</div>
+            </td>
+            <td class="mono-cell">
+              <span class="tag">${originLabel}</span>
+              <div class="helper-text" style="margin-top: var(--space-xs);">Sec. ${d.section}</div>
+            </td>
+            <td class="mono-cell">${touchedLabels}</td>
+            <td class="mono-cell">${d.category}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function inspectDeliverable(name, originPhase) {
+      selectedDeliverableName = name;
+      selectPhase(originPhase);
+      renderDeliverablesTable();
+    }
+
+    function resetDeliverableFilters() {
+      const searchInput = document.getElementById('search-deliverable');
+      const phaseFilter = document.getElementById('filter-phase');
+      const natureFilter = document.getElementById('filter-nature');
+      if (searchInput) searchInput.value = '';
+      if (phaseFilter) phaseFilter.value = 'ALL';
+      if (natureFilter) natureFilter.value = 'ALL';
+      selectedDeliverableName = null;
+      renderDeliverablesTable();
+    }
+
+    function renderGantt() {
+      const container = document.getElementById('gantt-container');
+      if (!container) return;
+
+      const rowsHtml = GANTT_BARS.map((bar) => {
+        const isActive = bar.phase === activePhaseId;
+        return `
+          <div class="gantt-row ${isActive ? 'is-active' : ''}" onclick="selectPhase('${bar.phase}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPhase('${bar.phase}');}">
+            <span class="gantt-label">${bar.label}</span>
+            <div class="gantt-track">
+              <div class="gantt-bar" style="left: ${bar.start}%; width: ${bar.width}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        ${rowsHtml}
+        <div class="gantt-axis">
+          <span class="label">Cycle Span</span>
+          <div class="gantt-ticks">
+            <span>Setup</span>
+            <span>Vision</span>
+            <span>Concurrent B–D</span>
+            <span>Plan E–F</span>
+            <span>Govern G–H</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchAnalyticsTab(tab) {
+      const ganttPanel = document.getElementById('panel-gantt');
+      const chartPanel = document.getElementById('panel-chart');
+      const tabGantt = document.getElementById('tab-gantt');
+      const tabChart = document.getElementById('tab-chart');
+
+      const showGantt = tab === 'gantt';
+      if (ganttPanel) ganttPanel.hidden = !showGantt;
+      if (chartPanel) chartPanel.hidden = showGantt;
+      if (tabGantt) {
+        tabGantt.classList.toggle('is-active', showGantt);
+        tabGantt.setAttribute('aria-selected', showGantt ? 'true' : 'false');
+      }
+      if (tabChart) {
+        tabChart.classList.toggle('is-active', !showGantt);
+        tabChart.setAttribute('aria-selected', !showGantt ? 'true' : 'false');
+      }
+
+      if (!showGantt) {
+        initOrUpdateChart();
+      }
+    }
+
+    function initOrUpdateChart() {
+      const canvas = document.getElementById('adm-metrics-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const labels = PHASE_ORDER.map((id) => (id === 'PRE' ? 'PRE' : id === 'REQ' ? 'REQ' : `Phase ${id}`));
+      const inputsData = PHASE_ORDER.map((id) => PHASES[id].inputs.length);
+      const outputsData = PHASE_ORDER.map((id) => PHASES[id].outputs.length);
+
+      const primaryColor = getCssToken('--data-1') || getCssToken('--primary');
+      const tertiaryColor = getCssToken('--tertiary');
+      const contextColor = getCssToken('--data-context');
+      const gridColor = getCssToken('--outline-variant');
+      const tickColor = getCssToken('--on-surface-variant');
+      const fontMono = getCssToken('--font-label');
+
+      const outputBgColors = PHASE_ORDER.map((id) => (id === activePhaseId ? primaryColor : tertiaryColor));
+      const inputBgColors = PHASE_ORDER.map((id) => (id === activePhaseId ? getCssToken('--data-2') : contextColor));
+
+      if (admChartInstance) {
+        admChartInstance.data.datasets[0].backgroundColor = inputBgColors;
+        admChartInstance.data.datasets[1].backgroundColor = outputBgColors;
+        admChartInstance.update();
+        return;
+      }
+
+      admChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `Inputs Consumed`,
+              data: inputsData,
+              backgroundColor: inputBgColors,
+              borderRadius: 0
+            },
+            {
+              label: `Deliverables Produced`,
+              data: outputsData,
+              backgroundColor: outputBgColors,
+              borderRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: function (evt, elements) {
+            if (elements && elements.length > 0) {
+              const idx = elements[0].index;
+              if (PHASE_ORDER[idx]) selectPhase(PHASE_ORDER[idx]);
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                boxWidth: 12,
+                boxHeight: 12,
+                color: tickColor,
+                font: { family: fontMono, size: 11 }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: {
+                color: tickColor,
+                font: { family: fontMono, size: 11 }
+              }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: 5,
+              ticks: {
+                stepSize: 1,
+                color: tickColor,
+                font: { family: fontMono, size: 11 }
+              },
+              grid: {
+                color: gridColor
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChartHighlight() {
+      if (admChartInstance) {
+        const primaryColor = getCssToken('--data-1');
+        const tertiaryColor = getCssToken('--tertiary');
+        const contextColor = getCssToken('--data-context');
+        const purpleColor = getCssToken('--data-2');
+        admChartInstance.data.datasets[0].backgroundColor = PHASE_ORDER.map((id) => (id === activePhaseId ? purpleColor : contextColor));
+        admChartInstance.data.datasets[1].backgroundColor = PHASE_ORDER.map((id) => (id === activePhaseId ? primaryColor : tertiaryColor));
+        admChartInstance.update();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      selectPhase('A');
+      renderDeliverablesTable();
+      document.addEventListener('keydown', function (event) {
+        const tag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+        if (event.target && event.target.classList && event.target.classList.contains('adm-node')) return;
+        if (event.key === 'ArrowRight') {
+          stepPhase(1);
+        } else if (event.key === 'ArrowLeft') {
+          stepPhase(-1);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
