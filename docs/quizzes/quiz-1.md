@@ -52,7 +52,7 @@
 
 | Phase | Output & Outcome | Essential Knowledge |
 |---|---|---|
-| … | A set of work packages that address the set of gaps, with an indication of value produced and effort required, and the dependencies between the work packages. | The dependency between the set of changes. The value, effort, and risk associated with each change. How stakeholder priority and preference adjust in response to value, effort, and risk. |
+| … | A set of work packages that address the set of gaps, with an indication of value produced and effort required, and the dependencies between the work packages. | The dependency between the set of changes. The value, effort, and risk associated with each change and work package. How stakeholder priority and preference adjust in response to value, effort, and risk. |
 
 Which ADM phase does this describe?
 
@@ -75,7 +75,7 @@ Which ADM phase does this describe?
 - **C.** Transition Architecture
 - **D.** Segment Architecture
 
-**Q9.** Which component of the Architecture Repository captures the standards with which new architectures must comply, which may include industry standards, selected supplier products and services, or shared services already deployed?
+**Q9.** Which component of the Architecture Repository captures the standards with which new architectures must comply, which may include industry standards, selected products and services from suppliers, or shared services already deployed?
 
 - **A.** Architecture Requirements Repository
 - **B.** Reference Library
@@ -98,7 +98,7 @@ Which ADM phase does this describe?
 
 **Q12.** Which of the following is an objective of Phase H: Architecture Change Management?
 
-- **A.** Ensure conformance with the Target Architecture by implementation projects
+- **A.** Ensure conformance with the Target Architecture by Implementation Projects
 - **B.** Determine the Architecture Capability desired by the organization
 - **C.** Ensure that the Requirements Management process is sustained and operates for all relevant ADM phases
 - **D.** Ensure that the Enterprise Architecture Capability meets current requirements
@@ -112,10 +112,10 @@ Which ADM phase does this describe?
 
 **Q14.** What is the level of risk remaining after mitigating actions (if any) have been implemented?
 
-- **A.** Initial
-- **B.** Inherent
-- **C.** Residual
-- **D.** Mitigated
+- **A.** Initial Level of Risk
+- **B.** Risk classification
+- **C.** Residual Level of Risk
+- **D.** Risk mitigation
 
 **Q15.** Which ADM phase generates the initial complete version of the Architecture Roadmap?
 
@@ -134,7 +134,7 @@ Which ADM phase does this describe?
 **Q17.** What is the relationship between the Architecture Continuum and the Solutions Continuum within the Enterprise Continuum?
 
 - **A.** Guidance and support
-- **B.** Specialization and generalization
+- **B.** Re-use and communication
 - **C.** Baseline and target
 - **D.** Ownership and governance
 
@@ -157,14 +157,14 @@ Which ADM phase does this describe?
 - **A.** An architecture view defines the perspective from which an architecture viewpoint is taken.
 - **B.** An architect first constructs the architecture views and then derives the viewpoints from them.
 - **C.** An architecture viewpoint is a representation of a system from the perspective of a related set of concerns.
-- **D.** The relationship between a viewpoint and a view is analogous to that between a template and an instance of that template.
+- **D.** The relationship between an architecture viewpoint and an architecture view is analogous to that of a template and an instance of that template.
 
 **Q21.** Consider the following essential knowledge statements:
 
 | # | Essential knowledge |
 |---|---|
 | 1 | The resources available to undertake the change |
-| 2 | The gaps between the approved target, or preference, and realization from prior work |
+| 2 | The gaps between approved target, or preference, and realization from prior work |
 | 3 | The dependency between the set of changes |
 | 4 | The purpose and constraints on the implementation team |
 
@@ -179,7 +179,7 @@ Which phase does each statement match?
 
 - **A.** It is performed once, in Phase A, to produce the Architecture Requirements Specification.
 - **B.** It is part of Phase H and is only triggered when a Change Request is raised.
-- **C.** It is a continuous process at the center of the ADM that ensures changes to requirements are handled through governance and reflected in all other phases.
+- **C.** It is a continuous phase at the center of the ADM which ensures that any changes to requirements are handled through appropriate governance processes and reflected in all other phases.
 - **D.** It stores all requirements in the Standards Library so that they can be re-used across projects.
 
 **Q23.** Which term is defined as *"an architectural work product that is contractually specified and in turn formally reviewed, agreed, and signed off by the stakeholders"*?
@@ -191,16 +191,16 @@ Which phase does each statement match?
 
 **Q24.** Which of the following is an operational responsibility of an Architecture Board?
 
-- **A.** Granting dispensations that are in keeping with the technology strategy and objectives
+- **A.** Ensuring compliance with the architectures, and granting dispensations that are in keeping with the technology strategy and objectives
 - **B.** Drawing up the Architecture Contract with each implementation team
 - **C.** Performing the Business Transformation Readiness Assessment
-- **D.** Defining the Capability Maturity target for the Architecture Capability
+- **D.** Establishing the Capability Maturity target for the Architecture Capability
 
 **Q25.** Which statement about the business scenario technique is correct?
 
 - **A.** A business scenario is a form of use-case used to specify detailed system behavior.
-- **B.** A business scenario is a business scenario plan used to evaluate alternative strategic futures.
-- **C.** A business scenario describes a business problem, its business and technology environment, the actors, and the desired outcome.
+- **B.** A business scenario is a business model describing the rationale for how an organization creates, delivers, and captures value.
+- **C.** A business scenario describes a business problem, the business and technology environment, the people and computing components ("actors") who execute the scenario, and the desired outcome of proper execution.
 - **D.** Business scenarios may only be used in Phase B: Business Architecture.
 
 **Q26.** Which of the following is an objective of Phase A: Architecture Vision?
@@ -212,10 +212,10 @@ Which phase does each statement match?
 
 **Q27.** Which of the following is a way in which Enterprise Architecture supports and enables an Agile digital enterprise?
 
-- **A.** Proactively managing technical debt by identifying standards and re-usable components that support shortened development cycles
+- **A.** Proactively managing technical debt by identifying standards and re-usable standard components that support shortened Agile development cycles
 - **B.** Removing governance guardrails so that Agile teams can re-use components without oversight
 - **C.** Replacing the product owners' backlogs with the Implementation and Migration Plan
-- **D.** Freezing the Target Architecture for the duration of each release
+- **D.** Allowing the parochial preference of a product owner to override enterprise constraints
 
 **Q28.** Which deliverable is first produced in Phase A and then updated in Phase E?
 
@@ -228,20 +228,20 @@ Which phase does each statement match?
 
 - **A.** The breadth of coverage, the level of detail, the extent of the time period, and the architectural assets to be leveraged
 - **B.** The architecture framework, the repository tool, the metamodel, and the governance board
-- **C.** The Architecture Principles, the business drivers, the stakeholder map, and the Communications Plan
+- **C.** The Architecture Principles, the business drivers, the Capability Assessment, and the Communications Plan
 - **D.** The budget, the sponsor, the project manager, and the implementation partner
 
 **Q30.** Which of the following is a reason for partitioning an architecture?
 
-- **A.** Different teams need to work on different elements of the architecture at the same time
+- **A.** Different teams need to work on different elements of architecture at the same time
 - **B.** To separate the Baseline Architecture description from the Target Architecture description
-- **C.** To classify assets from Foundation Architectures to Organization-Specific Architectures
+- **C.** To provide a classification for architecture and solution artifacts as they evolve from generic Foundation Architectures to Organization-Specific Architectures
 - **D.** To divide the Architecture Landscape into Strategic, Segment, and Capability levels
 
 **Q31.** Which of the following is a reason why the TOGAF Standard is suitable as a framework for Enterprise Architecture?
 
 - **A.** It prescribes a mandatory set of artifacts that every enterprise must produce.
-- **B.** It defines a standard cycle of change used to plan, develop, implement, govern, change, and sustain an architecture.
+- **B.** It provides a definition and description of a standard cycle of change, used to plan, develop, implement, govern, change, and sustain an architecture for an enterprise.
 - **C.** It provides a vendor-certified catalog of Solution Building Blocks.
 - **D.** It removes the need for an organization-specific governance framework.
 
@@ -269,9 +269,9 @@ Which phase does each statement match?
 **Q35.** Which statement about the Request for Architecture Work is correct?
 
 - **A.** It is produced by the architecture organization in Phase A in response to the Statement of Architecture Work.
-- **B.** It is sent from the sponsoring organization to trigger an architecture development cycle and can also be created as a result of approved Change Requests.
+- **B.** It is sent from the sponsoring organization to the architecture organization to trigger the start of an architecture development cycle, and can also be created as a result of approved architecture Change Requests.
 - **C.** It is the deliverable container for the core architectural artifacts created during a project.
-- **D.** It is produced in Phase F as the terms of reference for the implementation projects.
+- **D.** It is the joint agreement between development partners and sponsors on the deliverables, quality, and fitness-for-purpose of an architecture.
 
 **Q36.** Which of the following is a key activity of the Preliminary Phase?
 

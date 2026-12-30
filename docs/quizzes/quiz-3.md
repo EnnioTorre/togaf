@@ -18,7 +18,7 @@
 - **A.** Only a whole corporation – a single division can never be an enterprise
 - **B.** Only organizations that share common legal ownership
 - **C.** A single software application together with its users
-- **D.** A partnership of businesses working together as a consortium or supply chain
+- **D.** Partnerships and alliances of businesses working together, such as a consortium or supply chain
 
 **Q2.** Complete the sentence: The Phase B objective is to develop the Target Business Architecture that describes how the enterprise needs to operate to achieve the business goals, and respond to the strategic drivers set out in the …
 
@@ -59,7 +59,7 @@
 
 - **A.** Defining the business strategy and setting the corporate goals
 - **B.** Managing the schedules and resources of implementation projects
-- **C.** Operating the IT service desk
+- **C.** Vesting decision rights about the Target Architecture, relief, and enforcement in the Architecture Board
 - **D.** Ensuring compliance with internal and external standards and regulatory obligations
 
 **Q8.** Which level of the Architecture Landscape provides an organizing framework for operational and change activity and allows for direction setting at an executive level?
@@ -94,7 +94,7 @@
 
 | # | Objective |
 |---|---|
-| 1 | Develop the Target Technology Architecture that enables the target business, data, and application building blocks to be delivered through technology components and technology services |
+| 1 | Develop the Target Technology Architecture that enables the Architecture Vision, target business, data, and application building blocks to be delivered through technology components and technology services |
 | 2 | Identify candidate Architecture Roadmap components based upon gaps between the Baseline and Target Application Architectures |
 | 3 | Determine whether an incremental approach is required, and if so identify Transition Architectures that will deliver continuous business value |
 | 4 | Ensure that the Architecture Governance framework is executed |
@@ -110,8 +110,8 @@ Which phase does each objective match?
 
 - **A.** It is created in the Preliminary Phase and defines the Architecture Principles.
 - **B.** It is created in Phase B and contains the detailed Target Business Architecture.
-- **C.** It is created in Phase E and contains the initial complete Architecture Roadmap.
-- **D.** It is created in Phase A, provides a high-level summary of the changes that will follow from deploying the Target Architecture, and summarizes the full Architecture Definition for stakeholders.
+- **C.** It is created in Phase E and contains the initial complete version of the Architecture Roadmap.
+- **D.** It is created in Phase A, provides a high-level summary of the changes to the enterprise that will follow from the successful deployment of the Target Architecture, and supports stakeholder communication by providing a summary version of the full Architecture Definition.
 
 **Q14.** Which statement about risk, as described in the TOGAF Standard, is correct?
 
@@ -174,9 +174,9 @@ Which phase does each objective match?
 - **A.** A requirements tool certified by The Open Group
 - **B.** Freezing all requirements at the end of Phase A
 - **C.** Approval of each individual requirement by the Architecture Board
-- **D.** Clear traceability from the organization's vision, mission, business model, and strategies through to the most detailed statement of requirement
+- **D.** Clear traceability from the organization's vision, mission, business model, and strategies through the most detailed statement of requirement
 
-**Q23.** Which term is defined as *"a specification that has been formally reviewed and agreed upon, that thereafter serves as the basis for further development or change and that can be changed only through formal change control procedures"*?
+**Q23.** Which term is defined as *"a specification that has been formally reviewed and agreed upon, that thereafter serves as the basis for further development or change and that can be changed only through formal change control procedures or a type of procedure such as configuration management"*?
 
 - **A.** Baseline
 - **B.** Deliverable
@@ -221,9 +221,9 @@ Which phase does each objective match?
 **Q29.** In the context of Agile development, what does the TOGAF Standard mean by architecture "constraints"?
 
 - **A.** Where an individual product must bend to enterprise issues, and the parochial preference of a product owner is not valid
-- **B.** The sprint time-box limits set by the Scrum Master
+- **B.** Where the Agile team must follow the parochial preference of a product owner over enterprise issues
 - **C.** The technical limitations of the chosen development platform
-- **D.** The budget caps imposed by the project management office
+- **D.** The limits in the availability of people, finance, and other resources
 
 **Q30.** How do architecture partitions relate to architecture levels and to the Architecture Continuum?
 
@@ -234,9 +234,9 @@ Which phase does each objective match?
 
 **Q31.** Over and above the core ADM processes, an Enterprise Architecture practice should establish capabilities in which of the following areas?
 
-- **A.** Incident Management, Problem Management, and Release Management
-- **B.** Portfolio Management, Program Management, and Project Management
-- **C.** Product Management, Backlog Management, and Sprint Management
+- **A.** Requirements Management, Architecture Change Management, and Implementation Governance
+- **B.** Strategic Architecture, Segment Architecture, and Capability Architecture
+- **C.** Business Scenarios, Gap Analysis, and Business Transformation Readiness Assessment
 - **D.** Financial Management, Performance Management, and Supplier Management
 
 **Q32.** Which criterion of a good set of Architecture Principles requires that each principle is sufficiently definitive and precise to support consistent decision-making in complex, potentially controversial situations?
@@ -248,7 +248,7 @@ Which phase does each objective match?
 
 **Q33.** Why is there an increasing need for Architecture Contracts that establish joint agreements between all parties involved in architecture development and delivery?
 
-- **A.** Because more services are being provided by systems integrators, applications providers, and service providers, co-ordinated through the architecture function
+- **A.** Because more services are being provided by systems integrators, applications providers, and service providers, co-ordinated through the architecture function or IS department
 - **B.** Because the Architecture Board has delegated its compliance role to the sponsor
 - **C.** Because the Statement of Architecture Work is no longer produced in Phase A
 - **D.** Because Architecture Contracts replace the Architecture Requirements Specification
@@ -271,8 +271,8 @@ Which phase does each objective match?
 
 - **A.** Ensure that the Requirements Management process is sustained and operates for all relevant ADM phases
 - **B.** Ensure that the architecture development cycle is maintained
-- **C.** Ensure conformance with the Target Architecture by implementation projects
-- **D.** Ensure that the Implementation and Migration Plan is coordinated with the enterprise's change portfolio
+- **C.** Ensure conformance with the Target Architecture by Implementation Projects
+- **D.** Ensure that the Implementation and Migration Plan is co-ordinated with the enterprise's approach to managing and implementing change in the enterprise's overall change portfolio
 
 **Q37.** What does the TOGAF Content Framework define?
 
@@ -298,6 +298,6 @@ Which phase does each objective match?
 **Q40.** Which of the following best describes the purpose of Phase F?
 
 - **A.** To have defined an approved set of projects, containing the objective and any necessary constraints, resources required, and start and finish dates
-- **B.** To develop a set of work packages that address the gaps, with an indication of value, effort, and dependencies
+- **B.** To develop a set of work packages that address the set of gaps, with an indication of value produced and effort required, and dependencies between the work packages to reach the adjusted target
 - **C.** To complete the projects to implement the changes necessary to reach the adjusted target state
-- **D.** To conduct initial implementation planning and identify delivery vehicles for the architecture
+- **D.** To conduct initial implementation planning and the identification of delivery vehicles for the architecture defined in the previous phases
