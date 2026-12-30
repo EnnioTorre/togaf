@@ -8,6 +8,9 @@ Reference material and interactive tools for the TOGAF Architecture Development 
 |----------|------|
 | Interactive ADM Cycle Visualizer | https://enniotorre.github.io/togaf/adm/ |
 | ADM Cycle Summary | [docs/togaf-adm-cycle-summary.md](docs/togaf-adm-cycle-summary.md) |
+| EA Foundation Practice Quiz 1 | [docs/quizzes/quiz-1.md](docs/quizzes/quiz-1.md) · [answers](docs/quizzes/quiz-1-answers.md) |
+| EA Foundation Practice Quiz 2 | [docs/quizzes/quiz-2.md](docs/quizzes/quiz-2.md) · [answers](docs/quizzes/quiz-2-answers.md) |
+| EA Foundation Practice Quiz 3 | [docs/quizzes/quiz-3.md](docs/quizzes/quiz-3.md) · [answers](docs/quizzes/quiz-3-answers.md) |
 
 ## Repository layout
 
@@ -15,7 +18,8 @@ Reference material and interactive tools for the TOGAF Architecture Development 
 .
 ├── .github/workflows/deploy-pages.yml   # Builds and deploys site/ to GitHub Pages
 ├── docs/                                # Repository documentation (rendered on GitHub, not published)
-│   └── togaf-adm-cycle-summary.md
+│   ├── togaf-adm-cycle-summary.md
+│   └── quizzes/                         # Foundation practice quizzes (40 Qs each) + answer keys
 └── site/                                # Published web root (served as-is)
     ├── index.html                       # Landing page  -> /togaf/
     └── adm/
