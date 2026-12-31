@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -760,18 +759,79 @@
       line-height: 1.45;
     }
 
-    /* Secondary Analytical Row (Asymmetric 7 + 5) */
-    .analytics-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: var(--space-lg);
-      align-items: start;
+    /* Essential Knowledge box (phase inspector) */
+    [hidden] {
+      display: none !important;
+    }
+
+    .knowledge-box {
+      border-top: var(--indicator);
+    }
+
+    .knowledge-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .knowledge-outcome {
+      padding-top: var(--space-sm);
+      border-top: var(--rule);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .knowledge-cue {
+      margin-left: var(--space-xs);
+      white-space: nowrap;
+    }
+
+    .knowledge-cell-list {
+      margin: 0;
+      padding-left: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      line-height: 1.45;
+    }
+
+    .phase-tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Keep tags readable on hovered and highlighted rows */
+    .phase-tag-row .tag {
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+    }
+
+    tbody tr.is-highlighted .phase-tag-row .tag {
+      box-shadow: inset 0 0 0 1px var(--outline);
+    }
+
+    .reveal-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 32px;
+      padding: 0 var(--space-sm);
+      background-color: var(--background);
+      color: var(--primary);
+      border: 1px dashed var(--primary);
+      border-radius: 0;
+      cursor: pointer;
+    }
+    .reveal-btn:hover {
+      background-color: var(--surface-container-high);
     }
 
     /* Form Controls with Labels Above */
     .filter-row {
       display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
       gap: var(--space-sm);
       align-items: end;
       margin-bottom: var(--space-md);
@@ -823,6 +883,10 @@
       border: var(--rule);
       max-height: 470px;
       overflow-y: auto;
+    }
+
+    .table-wrap--full {
+      max-height: none;
     }
 
     table {
@@ -878,127 +942,6 @@
       white-space: nowrap;
     }
 
-    /* Tabs */
-    .tab-bar {
-      display: flex;
-      gap: var(--space-md);
-      border-bottom: var(--rule);
-      margin-bottom: var(--space-md);
-    }
-
-    .tab-btn {
-      background: transparent;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: var(--space-sm) var(--space-xs);
-      min-height: 44px;
-      font-family: var(--font-body);
-      font-size: 0.875rem;
-      font-weight: 400;
-      color: var(--on-surface-variant);
-      cursor: pointer;
-      margin-bottom: -1px;
-    }
-
-    .tab-btn:hover {
-      color: var(--on-surface);
-    }
-
-    .tab-btn.is-active {
-      color: var(--on-surface);
-      font-weight: 600;
-      border-bottom: var(--indicator);
-    }
-
-    /* Concurrency Gantt Timeline (Figure 8) */
-    .gantt-wrap {
-      background-color: var(--background);
-      border: var(--rule);
-      padding: var(--space-md);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-sm);
-    }
-
-    .gantt-row {
-      display: grid;
-      grid-template-columns: 112px minmax(0, 1fr);
-      gap: var(--space-sm);
-      align-items: center;
-      padding: var(--space-xs) 0;
-      border-top: var(--rule);
-      cursor: pointer;
-    }
-    .gantt-row:first-of-type {
-      border-top: none;
-    }
-    .gantt-row:hover .gantt-label {
-      color: var(--primary);
-    }
-
-    .gantt-label {
-      font-family: var(--font-label);
-      font-size: var(--label-size);
-      color: var(--on-surface);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .gantt-track {
-      position: relative;
-      height: 22px;
-      background-color: var(--surface-container-low);
-    }
-
-    .gantt-bar {
-      position: absolute;
-      top: 3px;
-      height: 16px;
-      background-color: var(--data-context);
-      transition: background-color var(--dur-micro) var(--ease-out);
-    }
-
-    .gantt-row.is-active .gantt-bar {
-      background-color: var(--primary);
-    }
-
-    .gantt-row.is-active .gantt-label {
-      color: var(--primary);
-      font-weight: 600;
-    }
-
-    .gantt-axis {
-      display: grid;
-      grid-template-columns: 112px minmax(0, 1fr);
-      gap: var(--space-sm);
-      margin-top: var(--space-xs);
-    }
-
-    .gantt-ticks {
-      display: flex;
-      justify-content: space-between;
-      font-family: var(--font-label);
-      font-size: 0.75rem;
-      color: var(--on-surface-variant);
-    }
-
-    .chart-box {
-      background-color: var(--background);
-      border: var(--rule);
-      padding: var(--space-md);
-      min-height: 290px;
-      position: relative;
-    }
-
-    .chart-canvas-wrap {
-      position: relative;
-      min-height: 250px;
-      height: 250px;
-      width: 100%;
-    }
-
     /* Footer */
     .dashboard-footer {
       border-top: var(--rule);
@@ -1026,8 +969,7 @@
 
     /* Responsive breakpoints */
     @media (max-width: 1060px) {
-      .workspace-grid,
-      .analytics-grid {
+      .workspace-grid {
         grid-template-columns: 1fr;
       }
       .kpi-grid {
@@ -1048,10 +990,6 @@
       .repo-grid,
       .filter-row {
         grid-template-columns: 1fr;
-      }
-      .gantt-row,
-      .gantt-axis {
-        grid-template-columns: 88px minmax(0, 1fr);
       }
     }
 
@@ -1338,6 +1276,19 @@
           </div>
         </div>
 
+        <!-- Essential Knowledge & Output/Outcome -->
+        <div class="detail-box knowledge-box">
+          <div class="knowledge-head">
+            <p class="label" id="inspector-knowledge-label">Essential Knowledge</p>
+            <span class="tag tag--neutral" id="inspector-knowledge-scope"></span>
+          </div>
+          <ul class="detail-list" id="inspector-knowledge"></ul>
+          <div class="knowledge-outcome">
+            <p class="label">Output &amp; Outcome</p>
+            <p class="io-desc" id="inspector-outcome"></p>
+          </div>
+        </div>
+
         <!-- Inputs & Outputs Side-by-Side -->
         <div class="flow-container">
           <div class="flow-split">
@@ -1368,108 +1319,119 @@
       </div>
     </section>
 
-    <!-- Secondary Analytical Row -->
-    <section class="analytics-grid" aria-label="Deliverables Matrix and ADM Concurrency Analytics">
-      <!-- Left: Searchable Cross-Phase Deliverables Explorer -->
-      <div class="layer">
-        <div class="panel-head">
-          <div>
-            <p class="label">Section 8.4 · Architecture Content</p>
-            <h2 class="subhead">ADM Deliverables Lifecycle Matrix</h2>
-          </div>
-          <span class="helper-text" id="deliverables-match-count">Showing 16 deliverables</span>
+    <!-- Phase Comparison: Output & Outcome vs Essential Knowledge -->
+    <section class="layer" aria-labelledby="essentials-heading">
+      <div class="panel-head">
+        <div>
+          <p class="label">Study Guide §4.8–4.13 · Introduction to the ADM</p>
+          <h2 class="subhead" id="essentials-heading">Phase Comparison: Output &amp; Outcome vs Essential Knowledge</h2>
         </div>
-
-        <div class="filter-row">
-          <div class="field-group">
-            <label class="field-label" for="search-deliverable">Search Deliverable</label>
-            <input type="text" id="search-deliverable" class="field-input" placeholder="Filter by name or artifact role…" oninput="renderDeliverablesTable()">
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="filter-phase">Filter by Phase</label>
-            <select id="filter-phase" class="field-select" onchange="renderDeliverablesTable()">
-              <option value="ALL">All Phases</option>
-              <option value="ACTIVE">Selected Phase Only</option>
-              <option value="PRE">Preliminary Phase</option>
-              <option value="A">Phase A: Vision</option>
-              <option value="B">Phase B: Business</option>
-              <option value="C">Phase C: Info Systems</option>
-              <option value="D">Phase D: Technology</option>
-              <option value="E">Phase E: Opportunities</option>
-              <option value="F">Phase F: Migration</option>
-              <option value="G">Phase G: Impl. Governance</option>
-              <option value="H">Phase H: Change Mgmt</option>
-              <option value="REQ">Requirements Mgmt</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="filter-nature">Deliverable Nature</label>
-            <select id="filter-nature" class="field-select" onchange="renderDeliverablesTable()">
-              <option value="ALL">All Categories</option>
-              <option value="Direction">Direction &amp; Scope</option>
-              <option value="Architecture">Architecture Spec</option>
-              <option value="Planning">Planning &amp; Roadmap</option>
-              <option value="Governance">Governance &amp; Change</option>
-            </select>
-          </div>
-          <button type="button" class="btn btn-ghost" onclick="resetDeliverableFilters()">Reset</button>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Deliverable</th>
-                <th scope="col">Primary Origin</th>
-                <th scope="col">Updated / Consumed</th>
-                <th scope="col">Category</th>
-              </tr>
-            </thead>
-            <tbody id="deliverables-tbody"></tbody>
-          </table>
+        <div class="control-bar">
+          <button type="button" class="btn btn-ghost" id="btn-essentials-quiz" aria-pressed="false" onclick="toggleEssentialsQuiz()">Quiz me</button>
+          <button type="button" class="btn btn-ghost" id="btn-essentials-shuffle" onclick="shuffleEssentials()" hidden>Shuffle again</button>
         </div>
       </div>
 
-      <!-- Right: Iteration Concurrency & Exam Analytics -->
-      <div class="layer">
-        <div class="panel-head">
-          <div>
-            <p class="label">Method Dynamics &amp; Coverage</p>
-            <h2 class="subhead">Iteration &amp; Deliverable Density</h2>
-          </div>
-        </div>
+      <p class="helper-text" id="essentials-help" style="margin-bottom: var(--space-sm);">
+        Click a row to open that phase above. Exam questions often show an Output &amp; Outcome and Essential Knowledge pair and ask which phase it describes; use <strong>Quiz me</strong> to practise. Summarized in my own words; see the Study Guide sections for the exact text.
+      </p>
 
-        <div class="tab-bar" role="tablist" aria-label="Analytical View Switcher">
-          <button type="button" class="tab-btn is-active" id="tab-gantt" role="tab" aria-selected="true" onclick="switchAnalyticsTab('gantt')">Concurrent Iteration Flow</button>
-          <button type="button" class="tab-btn" id="tab-chart" role="tab" aria-selected="false" onclick="switchAnalyticsTab('chart')">Deliverables &amp; Exam Share</button>
-        </div>
-
-        <!-- Tab 1: Stylized Gantt of Iteration via Information Flow (Figure 8) -->
-        <div id="panel-gantt" role="tabpanel" aria-labelledby="tab-gantt">
-          <p class="helper-text" style="margin-bottom: var(--space-sm);">
-            The ADM graphic is a stylized representation of information flows, not a waterfall sequence. Candidate architecture phases (B, C, D) execute concurrently until validated against stakeholder requirements. Click any bar to inspect that phase.
-          </p>
-          <div class="gantt-wrap" id="gantt-container"></div>
-        </div>
-
-        <!-- Tab 2: Chart.js Quantitative Breakdown -->
-        <div id="panel-chart" role="tabpanel" aria-labelledby="tab-chart" hidden>
-          <p class="helper-text" style="margin-bottom: var(--space-sm);">
-            Number of key deliverables produced or enriched versus consumed per ADM phase, highlighting peak specification density in Phases A–G.
-          </p>
-          <div class="chart-box">
-            <div class="chart-canvas-wrap">
-              <canvas id="adm-metrics-chart" aria-label="Bar chart of inputs and deliverables per ADM phase"></canvas>
-            </div>
-          </div>
-        </div>
+      <div class="table-wrap table-wrap--full">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Phase</th>
+              <th scope="col">Output &amp; Outcome</th>
+              <th scope="col">Essential Knowledge</th>
+            </tr>
+          </thead>
+          <tbody id="essentials-tbody"></tbody>
+        </table>
       </div>
+
+      <p class="helper-text" style="margin-top: var(--space-sm);">
+        Distinguishing words — B, C, D: <em>falls short / changes needed</em> · E: <em>dependencies between changes</em> · F: <em>available resources</em> · G: <em>implementation team</em>, <em>success so far</em> · H: <em>what earlier work delivered</em>, <em>shifts in preference</em>.
+      </p>
+    </section>
+
+    <!-- Deliverables Lifecycle Matrix -->
+    <section class="layer" aria-labelledby="deliverables-heading">
+      <div class="panel-head">
+        <div>
+          <p class="label">Section 8.4 · Architecture Content</p>
+          <h2 class="subhead" id="deliverables-heading">ADM Deliverables Lifecycle Matrix</h2>
+        </div>
+        <span class="helper-text" id="deliverables-match-count">Showing 16 deliverables</span>
+      </div>
+
+      <div class="filter-row">
+        <div class="field-group">
+          <label class="field-label" for="search-deliverable">Search Deliverable</label>
+          <input type="text" id="search-deliverable" class="field-input" placeholder="Filter by name or description…" oninput="renderDeliverablesTable()">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filter-phase">Filter by Phase</label>
+          <select id="filter-phase" class="field-select" onchange="renderDeliverablesTable()">
+            <option value="ALL">All Phases</option>
+            <option value="ACTIVE">Selected Phase Only</option>
+            <option value="PRE">Preliminary Phase</option>
+            <option value="A">Phase A: Vision</option>
+            <option value="B">Phase B: Business</option>
+            <option value="C">Phase C: Info Systems</option>
+            <option value="D">Phase D: Technology</option>
+            <option value="E">Phase E: Opportunities</option>
+            <option value="F">Phase F: Migration</option>
+            <option value="G">Phase G: Impl. Governance</option>
+            <option value="H">Phase H: Change Mgmt</option>
+            <option value="REQ">Requirements Mgmt</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filter-role">Role in Phase</label>
+          <select id="filter-role" class="field-select" onchange="renderDeliverablesTable()">
+            <option value="ANY">Any Role</option>
+            <option value="created">Created</option>
+            <option value="updated">Updated</option>
+            <option value="usedBy">Used</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="filter-nature">Deliverable Nature</label>
+          <select id="filter-nature" class="field-select" onchange="renderDeliverablesTable()">
+            <option value="ALL">All Categories</option>
+            <option value="Direction">Direction &amp; Scope</option>
+            <option value="Architecture">Architecture Spec</option>
+            <option value="Planning">Planning &amp; Roadmap</option>
+            <option value="Governance">Governance &amp; Change</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-ghost" onclick="resetDeliverableFilters()">Reset</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Deliverable</th>
+              <th scope="col">Created in</th>
+              <th scope="col">Updated in</th>
+              <th scope="col">Used by</th>
+              <th scope="col">Category</th>
+            </tr>
+          </thead>
+          <tbody id="deliverables-tbody"></tbody>
+        </table>
+      </div>
+      <p class="helper-text" style="margin-top: var(--space-sm);">
+        Based on Study Guide Table 9 and §7.6 / §8.4. "Used by" lists the main later phases that consume a deliverable without changing it; phases are not exhaustive.
+      </p>
     </section>
 
     <!-- Footer -->
     <footer class="dashboard-footer">
       <span>Source: The TOGAF Enterprise Architecture Foundation Study Guide (aligned with TOGAF Standard, 10th Edition).</span>
       <span>Keyboard tip: Use Left / Right arrow keys or Tab + Enter on the ADM diagram to navigate phases.</span>
+      <span>Personal study material for the TOGAF&reg; Enterprise Architecture Foundation exam &mdash; for my own studies only, not intended for redistribution. Content is based on The Open Group&rsquo;s TOGAF Standard and the TOGAF EA Foundation Study Guide; TOGAF&reg; is a registered trademark of The Open Group and all rights remain with their respective owners.</span>
     </footer>
   </main>
 
@@ -2406,167 +2368,278 @@
       { id: `solutions`, label: `Solutions Landscape` }
     ];
 
+    /* Study Guide §4.8–4.13: Purpose ("Output & Outcome" in exam questions) and Essential Knowledge.
+       Phases B, C and D share one row; cue = the label the Study Guide puts in brackets. */
+    const PHASE_ESSENTIALS = [
+      {
+        id: `PRE`,
+        phases: [`PRE`],
+        label: `Preliminary`,
+        outcome: `Set up the organization's ability to do Enterprise Architecture (the EA Capability).`,
+        knowledgeLabel: `Essential Knowledge`,
+        knowledge: [],
+        emptyNote: `No essential-knowledge list is defined for this phase. Learn its key activities instead, e.g. establishing Architecture Governance and creating the Enterprise Architecture Capability Roadmap.`
+      },
+      {
+        id: `A`,
+        phases: [`A`],
+        label: `Phase A`,
+        outcome: `Know who the key stakeholders are and get them to agree, through the Architecture Vision, on a high-level picture of the target and of the work needed to get there.`,
+        knowledgeLabel: `Set-up & Completion Essentials`,
+        knowledge: [
+          { text: `Scope the architecture project`, cue: `Set-up` },
+          { text: `Find the stakeholders, their concerns and their requirements`, cue: `Set-up` },
+          { text: `Check whether the EA team is capable of doing the work`, cue: `Set-up` },
+          { text: `Phase ends when key stakeholders agree on the summarized target and the work to reach it`, cue: `Completion` }
+        ]
+      },
+      {
+        id: `BCD`,
+        phases: [`B`, `C`, `D`],
+        label: `Phases B, C, D`,
+        outcome: `Stakeholder-approved Business, Data, Application and Technology architectures for the problem at hand, with the gaps identified and the work to close them understood by stakeholders.`,
+        knowledgeLabel: `Essential Knowledge`,
+        knowledge: [
+          { text: `Where does today's enterprise fall short of what stakeholders want?` },
+          { text: `Which changes are needed so the enterprise delivers what stakeholders want?`, cue: `Gaps` },
+          { text: `What work delivers those changes, in proportion to the value it adds?`, cue: `Work Package` },
+          { text: `How do stakeholders re-prioritize once they see the value, effort and risk of each change?`, cue: `Stakeholder Requirements` }
+        ]
+      },
+      {
+        id: `E`,
+        phases: [`E`],
+        label: `Phase E`,
+        outcome: `Work packages that close the gaps, each with its expected value and effort, plus the dependencies between packages on the way to the (adjusted) target.`,
+        knowledgeLabel: `Essential Knowledge`,
+        knowledge: [
+          { text: `Which changes depend on which`, cue: `Work Package & Gap Dependency` },
+          { text: `Value, effort and risk of every change and work package` },
+          { text: `Stakeholder re-prioritization based on value, effort and risk` }
+        ]
+      },
+      {
+        id: `F`,
+        phases: [`F`],
+        label: `Phase F`,
+        outcome: `An approved list of projects, each with its objective, constraints, resources and planned start/end dates.`,
+        knowledgeLabel: `Essential Knowledge`,
+        knowledge: [
+          { text: `What resources there are to carry out the change` },
+          { text: `Stakeholder re-prioritization based on value, effort and risk`, cue: `Stakeholder Requirements` }
+        ]
+      },
+      {
+        id: `G`,
+        phases: [`G`],
+        label: `Phase G`,
+        outcome: `Deliver the projects that make the changes needed to reach the (adjusted) target.`,
+        knowledgeLabel: `Essential Knowledge`,
+        knowledge: [
+          { text: `What the implementation team must achieve and within which limits`, cue: `Gap, Architecture Requirements Specification, Control` },
+          { text: `Stakeholder re-prioritization based on success so far, value, effort and risk`, cue: `Stakeholder Requirements` }
+        ]
+      },
+      {
+        id: `H`,
+        phases: [`H`],
+        label: `Phase H`,
+        outcome: `A decision on whether to start a new Target Architecture cycle to fix shortfalls (real, perceived or expected) between the enterprise and what stakeholders want.`,
+        knowledgeLabel: `Essential Knowledge`,
+        knowledge: [
+          { text: `How far earlier work actually delivered the approved target or preferences`, cue: `Value Realization` },
+          { text: `Shifts in what stakeholders want or prioritize`, cue: `Stakeholder Requirements` }
+        ]
+      },
+      {
+        id: `REQ`,
+        phases: [`REQ`],
+        label: `Requirements Mgmt`,
+        outcome: `Requirements are understood and managed throughout the cycle.`,
+        knowledgeLabel: `Essential Knowledge`,
+        knowledge: [],
+        emptyNote: `No essential-knowledge list is defined. Requirements Management is continuous and sits at the center of the ADM, making relevant requirements available to every phase.`
+      }
+    ];
+
+    /* Lifecycle per Study Guide Table 9 (key deliverables by phase), §7.6 and §8.4.
+       created = first produced, updated = revised/finalized, usedBy = main later consumers. */
     const DELIVERABLES = [
       {
         name: `Architecture Principles`,
         section: `8.4.3`,
-        origin: `PRE`,
-        phases: [`PRE`, `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
+        created: [`PRE`],
+        updated: [],
+        usedBy: [`A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
         category: `Direction`,
-        summary: `General rules and guidelines governing architecture work, trade-offs, and decision precedence.`
+        summary: `General rules and guidelines governing architecture work, trade-offs, and decision precedence.`,
+        keyFact: `Output of the Preliminary Phase.`
       },
       {
         name: `Business Principles, Goals & Drivers`,
         section: `8.4.7`,
-        origin: `PRE`,
-        phases: [`PRE`, `A`, `B`, `REQ`],
+        created: [`PRE`],
+        updated: [`A`],
+        usedBy: [`B`],
         category: `Direction`,
-        summary: `Enterprise business principles, goals, and drivers restated in Preliminary and verified in Phase A.`
+        summary: `Enterprise business principles, goals, and drivers that frame the architecture work.`,
+        keyFact: `Output of the Preliminary Phase; reviewed again in Phase A to make sure the definitions are current and clear.`
       },
       {
         name: `Request for Architecture Work`,
         section: `8.4.14`,
-        origin: `PRE`,
-        phases: [`PRE`, `A`, `F`, `H`],
+        created: [`PRE`, `H`],
+        updated: [],
+        usedBy: [`A`],
         category: `Direction`,
-        summary: `Document sent from the sponsoring organization to trigger an ADM architecture development cycle.`
+        summary: `Sponsor's request that kicks off a new architecture cycle with the architecture team.`,
+        keyFact: `Produced with the architecture organization as an output of the Preliminary Phase; also created from approved Change Requests (Phase H) or terms of reference from migration planning.`
       },
       {
         name: `Architecture Vision`,
         section: `8.4.6`,
-        origin: `A`,
-        phases: [`A`, `B`, `C`, `D`, `E`],
+        created: [`A`],
+        updated: [],
+        usedBy: [`B`, `C`, `D`],
         category: `Direction`,
-        summary: `Succinct aspirational description of Target Architecture business value, concerns, and summary views.`
+        summary: `Succinct aspirational description of Target Architecture business value, concerns, and summary views.`,
+        keyFact: `Produced in Phase A; summarizes at a high level what will change.`
       },
       {
         name: `Statement of Architecture Work`,
         section: `8.4.16`,
-        origin: `A`,
-        phases: [`A`, `B`, `C`, `D`, `E`, `F`, `G`],
+        created: [`A`],
+        updated: [],
+        usedBy: [`B`, `C`, `D`, `E`, `F`, `G`],
         category: `Governance`,
-        summary: `Primary project control deliverable defining scope, roles, schedule, acceptance criteria, and approvals.`
+        summary: `Primary project control deliverable defining scope, roles, schedule, acceptance criteria, and approvals.`,
+        keyFact: `Signed off in Phase A; acts as the deal between the sponsor and the architects.`
       },
       {
         name: `Communications Plan`,
         section: `8.4.10`,
-        origin: `A`,
-        phases: [`A`, `B`, `C`, `D`, `E`, `F`, `G`],
+        created: [`A`],
+        updated: [],
+        usedBy: [`B`, `C`, `D`, `E`, `F`, `G`],
         category: `Governance`,
-        summary: `Plan ensuring the right architecture information is delivered to the right stakeholders at the right time.`
+        summary: `Plan ensuring the right architecture information is delivered to the right stakeholders at the right time.`,
+        keyFact: `Developed in Phase A. Not the deliverable updated in Phase E — that is the Capability Assessment.`
       },
       {
         name: `Capability Assessment`,
         section: `8.4.8`,
-        origin: `A`,
-        phases: [`PRE`, `A`, `E`, `F`],
+        created: [`A`],
+        updated: [`E`],
+        usedBy: [`F`],
         category: `Planning`,
-        summary: `Evaluates enterprise and EA team capability maturity and readiness to absorb transformation.`
+        summary: `Evaluates enterprise and EA team capability maturity and readiness to absorb transformation.`,
+        keyFact: `Initial version in Phase A; revisited in Phase E.`
       },
       {
         name: `Architecture Definition Document`,
         section: `8.4.2`,
-        origin: `A`,
-        phases: [`A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
+        created: [`A`],
+        updated: [`B`, `C`, `D`, `E`, `F`],
+        usedBy: [`G`, `H`],
         category: `Architecture`,
-        summary: `Qualitative container for core Business, Data, Application, and Technology models across Baseline, Transition, and Target states.`
+        summary: `Qualitative container for core architectural artifacts, communicating the architects' intent across Baseline, Transition, and Target states.`,
+        keyFact: `Created in A, updated in B–D, Transition Architectures added in E, finalized at the end of F.`
       },
       {
         name: `Architecture Requirements Specification`,
         section: `8.4.4`,
-        origin: `REQ`,
-        phases: [`REQ`, `A`, `B`, `C`, `D`, `E`, `F`, `G`, `H`],
+        created: [`B`],
+        updated: [`C`, `D`, `REQ`],
+        usedBy: [`E`, `F`, `G`],
         category: `Architecture`,
-        summary: `Quantitative companion to the Definition Document stating measurable compliance criteria for implementation.`
+        summary: `Quantitative companion to the Architecture Definition Document stating measurable criteria an implementation must meet.`,
+        keyFact: `Initial requirements produced in B, extended in C and D, kept current by Requirements Management; a major part of the implementation contract.`
       },
       {
         name: `Architecture Roadmap`,
         section: `8.4.5`,
-        origin: `E`,
-        phases: [`B`, `C`, `D`, `E`, `F`, `G`],
+        created: [`E`],
+        updated: [`F`],
+        usedBy: [`G`],
         category: `Planning`,
-        summary: `Shows progression of change from Baseline to Target Architecture via work packages and Transition Architectures.`
+        summary: `Shows progression of change from Baseline to Target Architecture via work packages and Transition Architectures.`,
+        keyFact: `B, C, D only identify candidate roadmap components. E generates the initial complete version; F finalizes it.`
       },
       {
         name: `Implementation and Migration Plan`,
         section: `8.4.12`,
-        origin: `F`,
-        phases: [`E`, `F`, `G`],
+        created: [`E`],
+        updated: [`F`],
+        usedBy: [`G`],
         category: `Planning`,
-        summary: `Finalized portfolio-aligned plan detailing approved projects, objectives, constraints, resources, and dates.`
+        summary: `Schedule of projects for realizing the Target Architecture, coordinated with the enterprise change portfolio.`,
+        keyFact: `Developed in Phases E and F; finalized in F together with the Architecture Roadmap.`
       },
       {
         name: `Implementation Governance Model`,
         section: `8.4.13`,
-        origin: `F`,
-        phases: [`F`, `G`, `H`],
+        created: [`F`],
+        updated: [],
+        usedBy: [`G`, `H`],
         category: `Governance`,
-        summary: `Defines governance processes, organization structure, roles, checkpoints, and success/failure criteria.`
+        summary: `Defines governance processes, organization structure, roles, checkpoints, and success/failure criteria.`,
+        keyFact: `Output of Phase F, so that the project transitions smoothly into Architecture Governance in Phase G.`
       },
       {
         name: `Architecture Contract`,
         section: `8.4.1`,
-        origin: `G`,
-        phases: [`F`, `G`, `H`],
+        created: [`F`],
+        updated: [],
+        usedBy: [`G`, `H`],
         category: `Governance`,
-        summary: `Agreement directing and controlling implementation teams with conformance requirements, metrics, and SLAs.`
+        summary: `Agreement between sponsors and delivery partners on what the architecture delivers, at what quality and how fit for purpose it must be.`,
+        keyFact: `Drawn up at the end of Phase F once the ADD is finalized. At the start of G it is between the architecture function and the implementing function.`
       },
       {
         name: `Compliance Assessment`,
         section: `8.4.11`,
-        origin: `G`,
-        phases: [`G`, `H`],
+        created: [`G`],
+        updated: [],
+        usedBy: [`H`],
         category: `Governance`,
-        summary: `Documents outcomes of Architecture Compliance Reviews evaluating solutions against contracts and specs.`
+        summary: `Records the outcome of periodic compliance reviews of implementation projects against the architecture.`,
+        keyFact: `Result of the recurring compliance checks on projects during Phase G.`
       },
       {
         name: `Change Request`,
         section: `8.4.9`,
-        origin: `G`,
-        phases: [`G`, `H`, `REQ`],
+        created: [`G`],
+        updated: [],
+        usedBy: [`H`, `REQ`],
         category: `Governance`,
-        summary: `Requests a dispensation or triggers a further cycle of architecture work when reality or priorities shift.`
+        summary: `Requests a dispensation or kick-starts a further cycle of architecture work when facts, strategy, or technology change.`,
+        keyFact: `Raised during implementation (G) or by external change; considered in Phase H.`
       },
       {
         name: `Requirements Impact Assessment`,
         section: `8.4.15`,
-        origin: `H`,
-        phases: [`H`, `REQ`, `A`],
+        created: [`H`, `REQ`],
+        updated: [],
+        usedBy: [],
         category: `Architecture`,
-        summary: `Assesses new facts or Change Requests to identify affected phases and revised requirement priorities.`
+        summary: `Assesses new facts or Change Requests to identify the phases to revisit and revised requirement priorities.`,
+        keyFact: `Often produced in response to a Change Request.`
       }
-    ];
-
-    /* Stylized Gantt data modeled after Figure 8: Iteration via Information Flow */
-    const GANTT_BARS = [
-      { phase: `PRE`, label: `Preliminary`, start: 0, width: 16 },
-      { phase: `A`, label: `A · Vision`, start: 10, width: 22 },
-      { phase: `B`, label: `B · Business`, start: 22, width: 34 },
-      { phase: `C`, label: `C · Data & App`, start: 26, width: 34 },
-      { phase: `D`, label: `D · Technology`, start: 30, width: 32 },
-      { phase: `E`, label: `E · Opp & Sol`, start: 52, width: 22 },
-      { phase: `F`, label: `F · Migration`, start: 64, width: 20 },
-      { phase: `G`, label: `G · Impl. Gov`, start: 76, width: 18 },
-      { phase: `H`, label: `H · Change Mgmt`, start: 86, width: 14 },
-      { phase: `REQ`, label: `Req. Mgmt`, start: 10, width: 90 }
     ];
 
     let activePhaseId = `A`;
     let traceFlowEnabled = true;
     let selectedDeliverableName = null;
-    let admChartInstance = null;
-
-    function getCssToken(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    }
+    let essentialsQuizMode = false;
+    let essentialsOrder = PHASE_ESSENTIALS.map((_, idx) => idx);
+    let essentialsRevealed = new Set();
 
     function selectPhase(phaseId) {
       if (!PHASES[phaseId]) return;
       activePhaseId = phaseId;
       updatePhaseUI();
-      if (document.getElementById('filter-phase') && document.getElementById('filter-phase').value === 'ACTIVE') {
-        renderDeliverablesTable();
-      }
+      renderEssentialsTable();
+      renderDeliverablesTable();
     }
 
     function stepPhase(delta) {
@@ -2647,6 +2720,27 @@
         elDomains.innerHTML = phase.domains.map((d) => `<span class="tag">${d}</span>`).join('');
       }
 
+      // Essential Knowledge & Output/Outcome
+      const essentials = getEssentialsFor(activePhaseId);
+      const elKnowledgeLabel = document.getElementById('inspector-knowledge-label');
+      const elKnowledgeScope = document.getElementById('inspector-knowledge-scope');
+      const elKnowledge = document.getElementById('inspector-knowledge');
+      const elOutcome = document.getElementById('inspector-outcome');
+
+      if (essentials) {
+        if (elKnowledgeLabel) elKnowledgeLabel.textContent = essentials.knowledgeLabel;
+        if (elKnowledgeScope) {
+          elKnowledgeScope.textContent = essentials.phases.length > 1 ? `Shared by ${essentials.label}` : '';
+          elKnowledgeScope.hidden = essentials.phases.length <= 1;
+        }
+        if (elKnowledge) {
+          elKnowledge.innerHTML = essentials.knowledge.length
+            ? essentials.knowledge.map((k) => `<li>${k.text}${k.cue ? ` <span class="tag tag--neutral knowledge-cue">${k.cue}</span>` : ''}</li>`).join('')
+            : `<li>${essentials.emptyNote}</li>`;
+        }
+        if (elOutcome) elOutcome.textContent = essentials.outcome;
+      }
+
       // Inputs & Outputs
       const elInputs = document.getElementById('inspector-inputs');
       const elOutputs = document.getElementById('inspector-outputs');
@@ -2692,8 +2786,6 @@
 
       renderRepositoryDock(phase);
       updateDiagramStates();
-      renderGantt();
-      updateChartHighlight();
     }
 
     function renderRepositoryDock(phase) {
@@ -2814,29 +2906,100 @@
       });
     }
 
+    function getEssentialsFor(phaseId) {
+      return PHASE_ESSENTIALS.find((row) => row.phases.includes(phaseId));
+    }
+
+    function renderEssentialsTable() {
+      const tbody = document.getElementById('essentials-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = essentialsOrder.map((idx) => {
+        const row = PHASE_ESSENTIALS[idx];
+        const isActive = !essentialsQuizMode && row.phases.includes(activePhaseId);
+        const isRevealed = essentialsRevealed.has(row.id);
+        const phaseCell = essentialsQuizMode && !isRevealed
+          ? `<button type="button" class="reveal-btn" onclick="revealEssential('${row.id}')" aria-label="Reveal the phase for this row">? Reveal</button>`
+          : `<span class="tag">${row.label}</span>`;
+        const knowledgeCell = row.knowledge.length
+          ? `<div class="label" style="margin-bottom: var(--space-xs);">${row.knowledgeLabel}</div>
+             <ul class="knowledge-cell-list">${row.knowledge.map((k) => `<li>${k.text}${k.cue ? ` <span class="tag tag--neutral knowledge-cue">${k.cue}</span>` : ''}</li>`).join('')}</ul>`
+          : `<span class="helper-text">${row.emptyNote}</span>`;
+        const rowAttrs = essentialsQuizMode ? '' : ` onclick="selectPhase('${row.phases[0]}')"`;
+        return `
+          <tr class="${isActive ? 'is-highlighted' : ''}"${rowAttrs}>
+            <td class="mono-cell">${phaseCell}</td>
+            <td style="min-width: 16rem;">${row.outcome}</td>
+            <td>${knowledgeCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function shuffleEssentials() {
+      const order = PHASE_ESSENTIALS.map((_, idx) => idx);
+      for (let k = order.length - 1; k > 0; k--) {
+        const r = Math.floor(Math.random() * (k + 1));
+        [order[k], order[r]] = [order[r], order[k]];
+      }
+      essentialsOrder = order;
+      essentialsRevealed = new Set();
+      renderEssentialsTable();
+    }
+
+    function toggleEssentialsQuiz() {
+      essentialsQuizMode = !essentialsQuizMode;
+      const btn = document.getElementById('btn-essentials-quiz');
+      const shuffleBtn = document.getElementById('btn-essentials-shuffle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', essentialsQuizMode ? 'true' : 'false');
+        btn.textContent = essentialsQuizMode ? 'Exit quiz' : 'Quiz me';
+      }
+      if (shuffleBtn) shuffleBtn.hidden = !essentialsQuizMode;
+      if (essentialsQuizMode) {
+        shuffleEssentials();
+      } else {
+        essentialsOrder = PHASE_ESSENTIALS.map((_, idx) => idx);
+        essentialsRevealed = new Set();
+        renderEssentialsTable();
+      }
+    }
+
+    function revealEssential(rowId) {
+      essentialsRevealed.add(rowId);
+      renderEssentialsTable();
+    }
+
+    function renderPhaseTags(phaseIds, tagClass) {
+      if (!phaseIds.length) return `<span class="helper-text">—</span>`;
+      return `<div class="phase-tag-row">${phaseIds.map((p) => `<span class="tag ${tagClass}">${p}</span>`).join('')}</div>`;
+    }
+
     function renderDeliverablesTable() {
       const tbody = document.getElementById('deliverables-tbody');
       const countEl = document.getElementById('deliverables-match-count');
       const searchInput = document.getElementById('search-deliverable');
       const phaseFilter = document.getElementById('filter-phase');
+      const roleFilter = document.getElementById('filter-role');
       const natureFilter = document.getElementById('filter-nature');
       if (!tbody) return;
 
       const query = searchInput ? searchInput.value.trim().toLowerCase() : '';
       const phaseVal = phaseFilter ? phaseFilter.value : 'ALL';
+      const roleVal = roleFilter ? roleFilter.value : 'ANY';
       const natureVal = natureFilter ? natureFilter.value : 'ALL';
+      const targetPhase = phaseVal === 'ACTIVE' ? activePhaseId : phaseVal;
 
       const filtered = DELIVERABLES.filter((d) => {
         const matchesQuery = !query ||
           d.name.toLowerCase().includes(query) ||
-          d.summary.toLowerCase().includes(query);
+          d.summary.toLowerCase().includes(query) ||
+          d.keyFact.toLowerCase().includes(query);
 
-        let matchesPhase = true;
-        if (phaseVal === 'ACTIVE') {
-          matchesPhase = d.phases.includes(activePhaseId);
-        } else if (phaseVal !== 'ALL') {
-          matchesPhase = d.phases.includes(phaseVal);
-        }
+        const roleLists = roleVal === 'ANY' ? [d.created, d.updated, d.usedBy] : [d[roleVal]];
+        const matchesPhase = targetPhase === 'ALL'
+          ? roleLists.some((list) => list.length > 0)
+          : roleLists.some((list) => list.includes(targetPhase));
 
         const matchesNature = natureVal === 'ALL' || d.category === natureVal;
         return matchesQuery && matchesPhase && matchesNature;
@@ -2849,7 +3012,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="4" style="padding: var(--space-lg); color: var(--on-surface-variant);">
+            <td colspan="5" style="padding: var(--space-lg); color: var(--on-surface-variant);">
               No deliverables match the current filter. Reset filters or broaden the search term.
             </td>
           </tr>
@@ -2858,21 +3021,18 @@
       }
 
       tbody.innerHTML = filtered.map((d) => {
-        const isHighlighted = selectedDeliverableName === d.name || d.origin === activePhaseId;
-        const originLabel = PHASES[d.origin] ? PHASES[d.origin].shortLabel : d.origin;
-        const touchedLabels = d.phases.map((p) => (p === 'PRE' ? 'PRE' : p === 'REQ' ? 'REQ' : p)).join(' · ');
+        const isHighlighted = selectedDeliverableName === d.name || d.created.includes(activePhaseId);
         const safeName = d.name.replace(/'/g, "\\'");
         return `
-          <tr class="${isHighlighted ? 'is-highlighted' : ''}" onclick="inspectDeliverable('${safeName}', '${d.origin}')">
+          <tr class="${isHighlighted ? 'is-highlighted' : ''}" onclick="inspectDeliverable('${safeName}', '${d.created[0]}')">
             <td>
-              <div style="font-weight: 600;">${d.name}</div>
+              <div style="font-weight: 600;">${d.name} <span class="helper-text">· Sec. ${d.section}</span></div>
               <div class="helper-text" style="margin-top: var(--space-xs);">${d.summary}</div>
+              <div style="margin-top: var(--space-xs); font-size: 0.8125rem;"><strong>Lifecycle:</strong> ${d.keyFact}</div>
             </td>
-            <td class="mono-cell">
-              <span class="tag">${originLabel}</span>
-              <div class="helper-text" style="margin-top: var(--space-xs);">Sec. ${d.section}</div>
-            </td>
-            <td class="mono-cell">${touchedLabels}</td>
+            <td>${renderPhaseTags(d.created, '')}</td>
+            <td>${renderPhaseTags(d.updated, 'tag--out')}</td>
+            <td>${renderPhaseTags(d.usedBy, 'tag--neutral')}</td>
             <td class="mono-cell">${d.category}</td>
           </tr>
         `;
@@ -2882,179 +3042,23 @@
     function inspectDeliverable(name, originPhase) {
       selectedDeliverableName = name;
       selectPhase(originPhase);
-      renderDeliverablesTable();
     }
 
     function resetDeliverableFilters() {
       const searchInput = document.getElementById('search-deliverable');
       const phaseFilter = document.getElementById('filter-phase');
+      const roleFilter = document.getElementById('filter-role');
       const natureFilter = document.getElementById('filter-nature');
       if (searchInput) searchInput.value = '';
       if (phaseFilter) phaseFilter.value = 'ALL';
+      if (roleFilter) roleFilter.value = 'ANY';
       if (natureFilter) natureFilter.value = 'ALL';
       selectedDeliverableName = null;
       renderDeliverablesTable();
     }
 
-    function renderGantt() {
-      const container = document.getElementById('gantt-container');
-      if (!container) return;
-
-      const rowsHtml = GANTT_BARS.map((bar) => {
-        const isActive = bar.phase === activePhaseId;
-        return `
-          <div class="gantt-row ${isActive ? 'is-active' : ''}" onclick="selectPhase('${bar.phase}')" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPhase('${bar.phase}');}">
-            <span class="gantt-label">${bar.label}</span>
-            <div class="gantt-track">
-              <div class="gantt-bar" style="left: ${bar.start}%; width: ${bar.width}%;"></div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        ${rowsHtml}
-        <div class="gantt-axis">
-          <span class="label">Cycle Span</span>
-          <div class="gantt-ticks">
-            <span>Setup</span>
-            <span>Vision</span>
-            <span>Concurrent B–D</span>
-            <span>Plan E–F</span>
-            <span>Govern G–H</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function switchAnalyticsTab(tab) {
-      const ganttPanel = document.getElementById('panel-gantt');
-      const chartPanel = document.getElementById('panel-chart');
-      const tabGantt = document.getElementById('tab-gantt');
-      const tabChart = document.getElementById('tab-chart');
-
-      const showGantt = tab === 'gantt';
-      if (ganttPanel) ganttPanel.hidden = !showGantt;
-      if (chartPanel) chartPanel.hidden = showGantt;
-      if (tabGantt) {
-        tabGantt.classList.toggle('is-active', showGantt);
-        tabGantt.setAttribute('aria-selected', showGantt ? 'true' : 'false');
-      }
-      if (tabChart) {
-        tabChart.classList.toggle('is-active', !showGantt);
-        tabChart.setAttribute('aria-selected', !showGantt ? 'true' : 'false');
-      }
-
-      if (!showGantt) {
-        initOrUpdateChart();
-      }
-    }
-
-    function initOrUpdateChart() {
-      const canvas = document.getElementById('adm-metrics-chart');
-      if (!canvas || typeof Chart === 'undefined') return;
-
-      const labels = PHASE_ORDER.map((id) => (id === 'PRE' ? 'PRE' : id === 'REQ' ? 'REQ' : `Phase ${id}`));
-      const inputsData = PHASE_ORDER.map((id) => PHASES[id].inputs.length);
-      const outputsData = PHASE_ORDER.map((id) => PHASES[id].outputs.length);
-
-      const primaryColor = getCssToken('--data-1') || getCssToken('--primary');
-      const tertiaryColor = getCssToken('--tertiary');
-      const contextColor = getCssToken('--data-context');
-      const gridColor = getCssToken('--outline-variant');
-      const tickColor = getCssToken('--on-surface-variant');
-      const fontMono = getCssToken('--font-label');
-
-      const outputBgColors = PHASE_ORDER.map((id) => (id === activePhaseId ? primaryColor : tertiaryColor));
-      const inputBgColors = PHASE_ORDER.map((id) => (id === activePhaseId ? getCssToken('--data-2') : contextColor));
-
-      if (admChartInstance) {
-        admChartInstance.data.datasets[0].backgroundColor = inputBgColors;
-        admChartInstance.data.datasets[1].backgroundColor = outputBgColors;
-        admChartInstance.update();
-        return;
-      }
-
-      admChartInstance = new Chart(canvas, {
-        type: 'bar',
-        data: {
-          labels: labels,
-          datasets: [
-            {
-              label: `Inputs Consumed`,
-              data: inputsData,
-              backgroundColor: inputBgColors,
-              borderRadius: 0
-            },
-            {
-              label: `Deliverables Produced`,
-              data: outputsData,
-              backgroundColor: outputBgColors,
-              borderRadius: 0
-            }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          onClick: function (evt, elements) {
-            if (elements && elements.length > 0) {
-              const idx = elements[0].index;
-              if (PHASE_ORDER[idx]) selectPhase(PHASE_ORDER[idx]);
-            }
-          },
-          plugins: {
-            legend: {
-              position: 'top',
-              align: 'start',
-              labels: {
-                boxWidth: 12,
-                boxHeight: 12,
-                color: tickColor,
-                font: { family: fontMono, size: 11 }
-              }
-            }
-          },
-          scales: {
-            x: {
-              grid: { display: false },
-              ticks: {
-                color: tickColor,
-                font: { family: fontMono, size: 11 }
-              }
-            },
-            y: {
-              beginAtZero: true,
-              suggestedMax: 5,
-              ticks: {
-                stepSize: 1,
-                color: tickColor,
-                font: { family: fontMono, size: 11 }
-              },
-              grid: {
-                color: gridColor
-              }
-            }
-          }
-        }
-      });
-    }
-
-    function updateChartHighlight() {
-      if (admChartInstance) {
-        const primaryColor = getCssToken('--data-1');
-        const tertiaryColor = getCssToken('--tertiary');
-        const contextColor = getCssToken('--data-context');
-        const purpleColor = getCssToken('--data-2');
-        admChartInstance.data.datasets[0].backgroundColor = PHASE_ORDER.map((id) => (id === activePhaseId ? purpleColor : contextColor));
-        admChartInstance.data.datasets[1].backgroundColor = PHASE_ORDER.map((id) => (id === activePhaseId ? primaryColor : tertiaryColor));
-        admChartInstance.update();
-      }
-    }
-
     document.addEventListener('DOMContentLoaded', function () {
       selectPhase('A');
-      renderDeliverablesTable();
       document.addEventListener('keydown', function (event) {
         const tag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : '';
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;

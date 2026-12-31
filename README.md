@@ -2,6 +2,8 @@
 
 Reference material and interactive tools for the TOGAF Architecture Development Method (ADM).
 
+> **Notice:** Personal study material for the TOGAF® Enterprise Architecture Foundation exam — for my own studies only, not intended for redistribution. Content is based on The Open Group's TOGAF Standard and the TOGAF EA Foundation Study Guide; TOGAF® is a registered trademark of The Open Group and all rights remain with their respective owners.
+
 **Live site:** https://enniotorre.github.io/togaf/
 
 | Resource | Link |
